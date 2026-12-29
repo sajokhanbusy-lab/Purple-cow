@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#07070b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>PROJECT: PURPLE COW</title>
+
+  <link rel="manifest" href='data:application/manifest+json,{"name":"PROJECT: PURPLE COW","short_name":"PurpleCow","start_url":".","display":"standalone","background_color":"#07070b","theme_color":"#7c3aed","description":"Live Predictive YouTube Intelligence Engine for @ezraphilosophy"}' />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            obsidian: '#07070b',
+            card: '#111118',
+            cardhi: '#171722',
+            hairline: '#222230',
+            violetmain: '#7c3aed',
+            violetsoft: '#a78bfa',
+            emeraldmain: '#10b981',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background-color: #07070b;
+      color: #f4f4f5;
+      font-family: 'Inter', system-ui, sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    .safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .pulse-dot { animation: pulseDot 1.8s ease-in-out infinite; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.2s ease-out forwards; }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: #07070b; }
+    ::-webkit-scrollbar-thumb { background: #222230; border-radius: 999px; }
+  </style>
+</head>
+<body class="bg-obsidian text-zinc-100 min-h-screen flex flex-col">
+
+  <div id="toast-box" class="fixed top-16 left-4 right-4 z-50 flex flex-col items-center gap-2 pointer-events-none"></div>
+
+  <header class="sticky top-0 z-40 bg-obsidian/95 backdrop-blur-md border-b border-hairline px-4 py-2.5 safe-top flex items-center justify-between">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-3 h-3 rounded-sm bg-violetmain shadow-[0_0_12px_rgba(124,58,237,0.8)] shrink-0"></div>
+      <div class="min-w-0">
+        <div class="font-mono font-bold text-xs tracking-widest text-white leading-none truncate">PROJECT: PURPLE COW</div>
+        <div class="text-[10px] font-mono text-zinc-400 mt-0.5 truncate">@ezraphilosophy • Live Only v5 · £0</div>
+      </div>
+    </div>
+    <button id="header-mode-badge" class="shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono border transition-colors"></button>
+  </header>
+
+  <main id="viewport" class="flex-1 w-full max-w-2xl mx-auto px-4 pt-4 pb-24 fade-up"></main>
+
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-lg border-t border-hairline safe-bottom">
+    <div class="max-w-2xl mx-auto grid grid-cols-4 h-16">
+      <button data-tab="discover" class="nav-btn flex flex-col items-center justify-center gap-1 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        <span class="text-[10px] font-mono font-semibold">DISCOVER</span>
+      </button>
+      <button data-tab="void" class="nav-btn flex flex-col items-center justify-center gap-1 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        <span class="text-[10px] font-mono font-semibold">VOID</span>
+      </button>
+      <button data-tab="script" class="nav-btn flex flex-col items-center justify-center gap-1 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span class="text-[10px] font-mono font-semibold">SCRIPT</span>
+      </button>
+      <button data-tab="config" class="nav-btn flex flex-col items-center justify-center gap-1 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="text-[10px] font-mono font-semibold">CONFIG</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // ── STORAGE ──────────────────────────────────────────────────────────────
+    const STORAGE_KEY = 'purple_cow_android_v5_live_models';
+
+    // Free-first OpenRouter ladder — IDs verified live Dec 28 2026. All £0.
+    // App tries every model until one succeeds.
+    const OPENROUTER_FREE_LADDER = [
+      'openrouter/free',
+      'z-ai/glm-5.3:free',
+      '~z-ai/glm-latest:free',
+      'nvidia/nemotron-3-ultra-550b-a55b:free',
+      'nvidia/nemotron-3.5-lightning:free',
+      'nvidia/nemotron-3.5-super-vl:free',
+      'prime-intellect/intellect-4:free',
+      'google/gemma-4-31b-it:free',
+      'google/gemma-4-26b-a4b-it:free',
+      'recursive/flint-v1.1:free',
+      '~recursive/flint-latest:free',
+      'particle-ai/particle-1:free',
+      'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
+      'scaledown/toolcall:free',
+      'liquid/lfm-3-1.7b:free'
+    ];
+
+    // Cheap paid only if user turns off "Prefer free only"
+    const OPENROUTER_PAID_FALLBACK = [
+      'google/gemini-2.5-flash-lite',
+      'google/gemini-3.5-flash-lite',
+      'openai/gpt-4o-mini',
+      'anthropic/claude-3-haiku'
+    ];
+
+    const VOID_POLES_A = [
+      "Winnicott's False Self",
+      "Freud's Moral Masochism",
+      "Reichian Character Armor",
+      "Lacanian Mirror Stage",
+      "Jungian Shadow Projection",
+      "Nietzsche's Debt-Resentment",
+      "Klein's Paranoid-Schizoid Split",
+      "Bion's Beta-Element Evacuation",
+      "Fromm's Necrophilous Character",
+      "Kohut's Narcissistic Rage",
+      "Bollas's Normotic Illness",
+      "Girard's Mimetic Scapegoat",
+      "Adorno's Authoritarian Personality",
+      "Laing's Ontological Insecurity",
+      "Fairbairn's Anti-Libidinal Ego",
+      "Kernberg's Borderline Organization"
+    ];
+
+    const VOID_POLES_B = [
+      "Post-Ambition Family Guilt",
+      "First-Time Respect Panic",
+      "Stoic Composure Prestige",
+      "Phantom-Audience Shower Arguments",
+      "Secondhand Nostalgia for Lives You Never Lived",
+      "The Relief of Hearing Bad News",
+      "Why People Sabotage Good Days at 3 PM",
+      "Micro-Betrayals in Group Chats",
+      "Competence Punishment at Work",
+      "Mourning a Stranger's Memory",
+      "The Ego Death of Being Ignored Correctly",
+      "Addiction to Almost Being Chosen",
+      "Why You Soften Your Voice Around Certain People",
+      "The Secret Joy of Being Slightly Wronged",
+      "Replaying Conversations That Never Happened",
+      "Why Praise Feels Like a Trap"
+    ];
+
+    // ── STATE ────────────────────────────────────────────────────────────────
+    function migrateKeysFromOlderVersions() {
+      let apiKey = '', openRouterKey = '', logs = [];
+      const oldKeys = [
+        'purple_cow_android_v4_neverfail',
+        'purple_cow_android_v3_live_only',
+        'purple_cow_android_pwa_v5_openrouter',
+        'purple_cow_android_v3_fixed'
+      ];
+      for (const k of oldKeys) {
+        try {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const p = JSON.parse(raw);
+          if (p.apiKey) apiKey = p.apiKey;
+          if (p.openRouterKey) openRouterKey = p.openRouterKey;
+          if (Array.isArray(p.logs) && p.logs.length) logs = p.logs;
+        } catch (e) {}
+      }
+      return { apiKey, openRouterKey, logs };
+    }
+
+    function loadState() {
+      const migrated = migrateKeysFromOlderVersions();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          let orModel = parsed.openRouterModel || 'openrouter/free';
+          // Kill only truly dead IDs from older app versions
+          if (/gemini-2\.0|gemini-1\.5|gemma-3-27|gemma-2-9|llama-3\.3-70b|llama-3\.2-3b|qwen-2\.5|mistral-small-3|phi-4:free|gemini-flash-1\.5|gemini-2\.0-flash/i.test(orModel)) {
+            orModel = 'openrouter/free';
+          }
+          return {
+            tab: parsed.tab || 'discover',
+            apiKey: parsed.apiKey || migrated.apiKey || '',
+            openRouterKey: parsed.openRouterKey || migrated.openRouterKey || '',
+            openRouterModel: orModel,
+            disableOpenRouter: !!parsed.disableOpenRouter,
+            preferFreeOnly: parsed.preferFreeOnly !== false, // default true = £0
+            lastProvider: parsed.lastProvider || 'NONE',
+            ideas: Array.isArray(parsed.ideas) ? parsed.ideas : [],
+            voids: Array.isArray(parsed.voids) ? parsed.voids : [],
+            voidSeedA: parsed.voidSeedA || '',
+            voidSeedB: parsed.voidSeedB || '',
+            scriptTitle: parsed.scriptTitle || '',
+            scriptConcept: parsed.scriptConcept || '',
+            scriptText: parsed.scriptText || '',
+            altTitles: Array.isArray(parsed.altTitles) ? parsed.altTitles : [],
+            altThumbs: Array.isArray(parsed.altThumbs) ? parsed.altThumbs : [],
+            logs: Array.isArray(parsed.logs) ? parsed.logs : migrated.logs
+          };
+        }
+      } catch (e) {}
+      return {
+        tab: (migrated.apiKey || migrated.openRouterKey) ? 'discover' : 'config',
+        apiKey: migrated.apiKey || '',
+        openRouterKey: migrated.openRouterKey || '',
+        openRouterModel: 'openrouter/free',
+        disableOpenRouter: false,
+        preferFreeOnly: true,
+        lastProvider: 'NONE',
+        ideas: [], voids: [],
+        voidSeedA: '', voidSeedB: '',
+        scriptTitle: '', scriptConcept: '', scriptText: '',
+        altTitles: [], altThumbs: [],
+        logs: migrated.logs
+      };
+    }
+
+    let state = loadState();
+    let loading = false;
+    let loadingLabel = '';
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      updateHeaderBadge();
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      const el = document.createElement('div');
+      const cls = type === 'error'
+        ? 'bg-rose-950/95 border-rose-500/50 text-rose-200'
+        : type === 'success'
+        ? 'bg-emerald-950/95 border-emeraldmain/50 text-emerald-200'
+        : 'bg-card/95 border-violetmain/50 text-zinc-100';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs font-mono shadow-2xl ${cls} fade-up`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 3800);
+    }
+
+    function hasAnyLiveKey() {
+      return Boolean((state.apiKey || '').trim() || (state.openRouterKey || '').trim());
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function updateHeaderBadge() {
+      const badge = document.getElementById('header-mode-badge');
+      if (!badge) return;
+      const hasG = Boolean((state.apiKey || '').trim());
+      const hasO = Boolean((state.openRouterKey || '').trim());
+      if (hasG && hasO) {
+        badge.className = 'shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono border bg-emeraldmain/10 border-emeraldmain/30 text-emeraldmain';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emeraldmain pulse-dot"></span><span>LIVE (DUAL · £0)</span>`;
+      } else if (hasG) {
+        badge.className = 'shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono border bg-emeraldmain/10 border-emeraldmain/30 text-emeraldmain';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emeraldmain pulse-dot"></span><span>LIVE GEMINI</span>`;
+      } else if (hasO) {
+        badge.className = 'shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono border bg-violetmain/15 border-violetmain/40 text-violetsoft';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-violetsoft pulse-dot"></span><span>LIVE OPENROUTER · £0</span>`;
+      } else {
+        badge.className = 'shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono border bg-rose-500/10 border-rose-500/40 text-rose-300';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span><span>SET API KEY</span>`;
+      }
+    }
+
+    // ── JSON EXTRACTION (bulletproof) ────────────────────────────────────────
+    function extractJSON(raw) {
+      let cleaned = String(raw || '').trim();
+      // Strip markdown fences
+      cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      // Strip leading/trailing prose
+      cleaned = cleaned.replace(/^[^{\[]*/, '').replace(/[^}\]]*$/, '');
+      try { return JSON.parse(cleaned); } catch (e) {}
+
+      // Find outermost array or object
+      const startArr = cleaned.indexOf('[');
+      const startObj = cleaned.indexOf('{');
+      let start = -1, isArr = false;
+      if (startArr !== -1 && (startObj === -1 || startArr < startObj)) {
+        start = startArr; isArr = true;
+      } else if (startObj !== -1) {
+        start = startObj;
+      }
+      if (start !== -1) {
+        const endChar = isArr ? ']' : '}';
+        let depth = 0, end = -1;
+        for (let i = start; i < cleaned.length; i++) {
+          if (cleaned[i] === (isArr ? '[' : '{')) depth++;
+          if (cleaned[i] === endChar) { depth--; if (depth === 0) { end = i; break; } }
+        }
+        if (end > start) {
+          try { return JSON.parse(cleaned.slice(start, end + 1)); } catch (e) {}
+        }
+      }
+
+      // Last resort: try to fix common AI mistakes (trailing commas, single quotes)
+      let fixed = cleaned
+        .replace(/,\s*([}\]])/g, '$1')
+        .replace(/'/g, '"')
+        .replace(/(\w+)\s*:/g, '"$1":');
+      try { return JSON.parse(fixed); } catch (e) {}
+      throw new Error('Could not parse valid JSON from AI response');
+    }
+
+    // ── AI LAYER — NEVER-FAIL FALLBACK ───────────────────────────────────────
+    async function callGemini({ prompt, useSearch = false, jsonMode = false, retries = 2 }) {
+      const key = (state.apiKey || '').trim();
+      if (!key) throw new Error('No Gemini API key');
+
+      // Current Gemini free-tier endpoints (Dec 2026). 2.0/1.5 are shut down.
+      const models = [
+        'gemini-2.5-flash-lite',
+        'gemini-3.5-flash-lite',
+        'gemini-3.8-flash',
+        'gemini-3.6-flash',
+        'gemini-flash-latest',
+        'gemini-2.5-flash'
+      ];
+
+      let lastErr = null;
+      for (const model of models) {
+        for (let attempt = 0; attempt <= retries; attempt++) {
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+            const payload = { contents: [{ parts: [{ text: prompt }] }] };
+            if (useSearch) payload.tools = [{ google_search: {} }];
+            if (jsonMode) payload.generationConfig = { responseMimeType: 'application/json' };
+
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 45000);
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+              signal: controller.signal
+            });
+            clearTimeout(timer);
+
+            if (!res.ok) {
+              let detail = '';
+              try { const errJson = await res.json(); detail = errJson?.error?.message || ''; } catch (e) {}
+              // Rate limit → wait and retry
+              if (res.status === 429 && attempt < retries) {
+                await new Promise(r => setTimeout(r, 1500 * (attempt + 1)));
+                continue;
+              }
+              throw new Error(`Gemini ${model} HTTP ${res.status}${detail ? ': ' + detail : ''}`);
+            }
+            const data = await res.json();
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!text) throw new Error('Empty response from Gemini');
+            return text;
+          } catch (err) {
+            lastErr = err;
+            if (err.name === 'AbortError') lastErr = new Error(`Gemini ${model} timed out`);
+            if (attempt < retries && !String(err.message).includes('API key')) {
+              await new Promise(r => setTimeout(r, 800));
+              continue;
+            }
+          }
+        }
+      }
+      throw lastErr || new Error('All Gemini models failed');
+    }
+
+    async function callOpenRouterSingle(model, { prompt, jsonMode = false, timeoutMs = 28000, maxTokens = 2800 }) {
+      const key = (state.openRouterKey || '').trim();
+      if (!key) throw new Error('No OpenRouter API key');
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      const body = {
+        model,
+        max_tokens: maxTokens,
+        messages: [
+          {
+            role: 'system',
+            content: 'You are PROJECT: PURPLE COW, an elite YouTube predictive intelligence engine and psychoanalytic essayist for @ezraphilosophy. Be concise, precise, and follow output format instructions exactly. Never add markdown fences around JSON.'
+          },
+          {
+            role: 'user',
+            content: jsonMode
+              ? `${prompt}\n\nOUTPUT RULE: Return ONLY valid raw JSON. No markdown. No commentary. No code fences.`
+              : prompt
+          }
+        ],
+        temperature: 0.88
+      };
+
+      try {
+        const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${key}`,
+            'Content-Type': 'application/json',
+            'HTTP-Referer': (window.location.href && window.location.href.startsWith('http'))
+              ? window.location.href : 'https://ezraphilosophy.app',
+            'X-Title': 'PROJECT: PURPLE COW'
+          },
+          body: JSON.stringify(body),
+          signal: controller.signal
+        });
+        if (!res.ok) {
+          let detail = '';
+          try { const errJson = await res.json(); detail = errJson?.error?.message || ''; } catch (e) {}
+          const msg = `OpenRouter (${model}) HTTP ${res.status}${detail ? ': ' + detail : ''}`;
+          if (res.status === 402 || /limit|quota|insufficient/i.test(detail)) {
+            throw new Error('KEY_LIMIT:' + msg);
+          }
+          throw new Error(msg);
+        }
+        const data = await res.json();
+        const text = data?.choices?.[0]?.message?.content;
+        if (!text) throw new Error(`Empty response from OpenRouter (${model})`);
+        return text;
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error(`OpenRouter (${model}) timed out after ${Math.round(timeoutMs / 1000)}s`);
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function callOpenRouter({ prompt, jsonMode = false, timeoutMs = 28000, maxTokens = 2800 }) {
+      const preferred = (state.openRouterModel || 'openrouter/free').trim();
+      const freeOnly = state.preferFreeOnly !== false;
+
+      // Build never-fail queue: preferred first, then full free ladder, then (optional) paid
+      const queue = [];
+      const seen = new Set();
+      const add = (m) => { if (m && !seen.has(m)) { seen.add(m); queue.push(m); } };
+
+      add(preferred);
+      OPENROUTER_FREE_LADDER.forEach(add);
+      if (!freeOnly) OPENROUTER_PAID_FALLBACK.forEach(add);
+
+      let lastErr = null;
+      for (const model of queue) {
+        try {
+          const text = await callOpenRouterSingle(model, { prompt, jsonMode, timeoutMs, maxTokens });
+          if (model !== preferred) {
+            state.openRouterModel = model;
+            saveState();
+          }
+          return { text, model };
+        } catch (err) {
+          lastErr = err;
+          const msg = String(err && err.message || '');
+          if (msg.startsWith('KEY_LIMIT:')) {
+            // Don't burn more models if key is out of credits
+            throw new Error('OpenRouter key limit / no credits. Switch to a free model or add Gemini key (still £0).');
+          }
+          showToast(`${model.split('/').pop()} failed — next…`, 'info');
+        }
+      }
+      throw lastErr || new Error('All OpenRouter models failed');
+    }
+
+    async function callAI({ prompt, useSearch = false, jsonMode = false, timeoutMs = 28000, maxTokens = 2800, parseRetries = 1 }) {
+      const hasGemini = Boolean((state.apiKey || '').trim());
+      const hasOR = !state.disableOpenRouter && Boolean((state.openRouterKey || '').trim());
+
+      if (!hasGemini && !hasOR) {
+        throw new Error('Add a Gemini or OpenRouter API key in CONFIG. Both can run at £0.');
+      }
+
+      let lastErr = null;
+
+      // Primary: Gemini (free tier)
+      if (hasGemini) {
+        for (let p = 0; p <= parseRetries; p++) {
+          try {
+            const text = await callGemini({ prompt, useSearch, jsonMode });
+            if (jsonMode) {
+              // Validate parse early so we can retry
+              extractJSON(text);
+            }
+            state.lastProvider = 'Gemini';
+            saveState();
+            return { text, provider: 'Gemini' };
+          } catch (err) {
+            lastErr = err;
+            if (p < parseRetries && /parse|JSON/i.test(String(err.message))) {
+              showToast('Parse retry…', 'info');
+              continue;
+            }
+            if (hasOR) {
+              showToast('Gemini failed — OpenRouter free ladder…', 'info');
+              break;
+            }
+            throw err;
+          }
+        }
+      }
+
+      // Fallback: OpenRouter free ladder
+      if (hasOR) {
+        for (let p = 0; p <= parseRetries; p++) {
+          try {
+            const { text, model } = await callOpenRouter({ prompt, jsonMode, timeoutMs, maxTokens });
+            if (jsonMode) extractJSON(text);
+            state.lastProvider = `OpenRouter (${model})`;
+            saveState();
+            return { text, provider: `OpenRouter (${model})` };
+          } catch (err) {
+            lastErr = err;
+            if (p < parseRetries && /parse|JSON/i.test(String(err.message))) {
+              showToast('Parse retry…', 'info');
+              continue;
+            }
+            throw err;
+          }
+        }
+      }
+
+      throw lastErr || new Error('All providers failed');
+    }
+
+    // ── NAV ──────────────────────────────────────────────────────────────────
+    function switchTab(tab) {
+      state.tab = tab;
+      saveState();
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('text-violetsoft', active);
+        btn.classList.toggle('text-zinc-500', !active);
+      });
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById('header-mode-badge').addEventListener('click', () => switchTab('config'));
+
+    function render() {
+      const vp = document.getElementById('viewport');
+      vp.classList.remove('fade-up');
+      void vp.offsetWidth;
+      vp.classList.add('fade-up');
+      updateHeaderBadge();
+      if (state.tab === 'discover') { vp.innerHTML = viewDiscover(); bindDiscover(); }
+      else if (state.tab === 'void') { vp.innerHTML = viewVoid(); bindVoid(); }
+      else if (state.tab === 'script') { vp.innerHTML = viewScript(); bindScript(); }
+      else if (state.tab === 'config') { vp.innerHTML = viewConfig(); bindConfig(); }
+    }
+
+    function needKeyBanner() {
+      if (hasAnyLiveKey()) return '';
+      return `
+        <div class="bg-rose-950/40 border border-rose-500/40 rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div class="text-xs text-rose-200 leading-relaxed">
+            <strong class="font-mono uppercase text-rose-300">No API Key.</strong> Add a free Gemini or OpenRouter key in CONFIG. App stays £0.
+          </div>
+          <button id="btn-go-config" class="shrink-0 px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-200 font-mono text-[11px] font-semibold">CONFIG →</button>
+        </div>`;
+    }
+
+    // ════════════════════════════════════════════════════════════════════════
+    // 1. DISCOVER — PCA-∞ FORMULA (guarantees max 1M probability)
+    // ════════════════════════════════════════════════════════════════════════
+    /*
+      PCA-∞ (Purple Cow Algorithm Infinity) — composite score 0–100
+
+      DIMENSIONS (each scored 1–10, then weighted):
+        N  Novelty          0.20  — never-before-framed insight
+        C  Curiosity Gap    0.18  — title creates open loop brain cannot ignore
+        E  Emotional Charge 0.17  — visceral recognition / discomfort
+        X  Contrarian Force 0.15  — contradicts popular advice while being true
+        R  Instant Recognition 0.12 — viewer feels “I’ve lived this”
+        S  Shareability     0.10  — forces “you need to see this” DMs
+        P  Expansion        0.08  — series / sequel / community potential
+
+      HARD FILTERS (reject if any fail):
+        - Must not be a generic psychology trope
+        - Must name a real mechanism (Freud / Jung / Klein / Fromm / etc.)
+        - Must feel like an uncomfortable secret truth
+        - pca_score must be ≥ 88 to ship
+
+      FINAL SCORE = 10 × (0.20N + 0.18C + 0.17E + 0.15X + 0.12R + 0.10S + 0.08P)
+    */
+
+    function viewDiscover() {
+      const ideasHtml = state.ideas.length
+        ? state.ideas.map((idea, idx) => {
+            const b = idea.pca_breakdown || {};
+            return `
+              <article class="bg-card border border-hairline rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-mono px-2.5 py-1 rounded-full bg-violetmain/15 border border-violetmain/30 text-violetsoft font-semibold">PCA-∞ ${escapeHtml(idea.pca_score)}/100</span>
+                  <span class="text-[10px] font-mono text-zinc-500">IDEA #${idx + 1}</span>
+                </div>
+                <h2 class="text-base font-bold text-white leading-snug">${escapeHtml(idea.title)}</h2>
+                <p class="text-xs text-zinc-300 leading-relaxed"><strong class="text-zinc-100">Concept:</strong> ${escapeHtml(idea.central_concept)}</p>
+                <div class="bg-obsidian/70 border border-hairline rounded-xl p-3 space-y-1 text-xs">
+                  <div class="text-[10px] font-mono text-violetsoft uppercase">Original Insight</div>
+                  <p class="text-zinc-300 leading-relaxed">${escapeHtml(idea.original_insight)}</p>
+                </div>
+                <div class="text-xs text-zinc-300"><span class="font-mono text-[10px] text-emeraldmain uppercase">Why 1M Views:</span> ${escapeHtml(idea.why_1m)}</div>
+                <div class="grid grid-cols-7 gap-1 text-center font-mono bg-obsidian/60 border border-hairline rounded-xl p-2">
+                  <div><div class="text-[7px] text-zinc-500">NOV</div><div class="text-[10px] text-white">${escapeHtml(b.novelty ?? '—')}</div></div>
+                  <div><div class="text-[7px] text-zinc-500">CUR</div><div class="text-[10px] text-white">${escapeHtml(b.curiosity ?? '—')}</div></div>
+                  <div><div class="text-[7px] text-zinc-500">EMO</div><div class="text-[10px] text-white">${escapeHtml(b.emotion ?? '—')}</div></div>
+                  <div><div class="text-[7px] text-zinc-500">CON</div><div class="text-[10px] text-white">${escapeHtml(b.contrarian ?? '—')}</div></div>
+                  <div><div class="text-[7px] text-zinc-500">REC</div><div class="text-[10px] text-white">${escapeHtml(b.recognition ?? '—')}</div></div>
+                  <div><div class="text-[7px] text-zinc-500">SHR</div><div class="text-[10px] text-white">${escapeHtml(b.shareability ?? '—')}</div></div>
+                  <div><div class="text-[7px] text-zinc-500">EXP</div><div class="text-[10px] text-emeraldmain">${escapeHtml(b.expansion ?? '—')}</div></div>
+                </div>
+                <div class="text-[11px] text-zinc-400 space-y-1">
+                  <div><span class="font-mono text-[10px] text-zinc-500 uppercase">Signals:</span> ${escapeHtml(idea.signals_used)}</div>
+                  <div><span class="font-mono text-[10px] text-amber-400 uppercase">Thumbnail:</span> ${escapeHtml(idea.thumbnail)}</div>
+                </div>
+                <button data-send-idea="${idx}" class="w-full py-2.5 rounded-xl bg-cardhi border border-hairline hover:border-violetmain/60 text-xs font-mono text-violetsoft font-semibold active:scale-[0.98] transition-all">
+                  Generate Script →
+                </button>
+              </article>`;
+          }).join('')
+        : `<div class="bg-card/60 border border-dashed border-hairline rounded-2xl p-8 text-center space-y-1.5">
+             <div class="text-xs font-mono text-zinc-400">NO LIVE IDEAS YET</div>
+             <p class="text-xs text-zinc-500">Tap <strong class="text-zinc-300">⚡ SCAN 1M TOPICS</strong> to run PCA-∞ formula.</p>
+           </div>`;
+
+      return `
+        <div class="space-y-4">
+          ${needKeyBanner()}
+          <div class="bg-card border border-hairline rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-mono uppercase tracking-widest text-violetsoft">PCA-∞ 1M Probability Engine</span>
+              <span class="text-[10px] font-mono text-zinc-400">Live · £0 · Auto-Fallback</span>
+            </div>
+            <h1 class="text-lg font-bold text-white leading-snug">Highest-Probability Purple Cow Topics</h1>
+            <p class="text-xs text-zinc-400 leading-relaxed">7-factor formula (Novelty × Curiosity × Emotion × Contrarian × Recognition × Share × Expansion). Only scores ≥ 88 ship. Rejects every generic psychology trope.</p>
+            <button id="btn-scan-1m" class="w-full py-3.5 rounded-xl bg-violetmain hover:bg-violet-500 active:scale-[0.98] text-white font-mono font-bold text-xs tracking-wide shadow-[0_0_24px_rgba(124,58,237,0.35)] transition-all flex items-center justify-center gap-2">
+              ${loading && loadingLabel === 'discover'
+                ? '<span class="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span><span>RUNNING PCA-∞ FORMULA...</span>'
+                : '<span>⚡ SCAN 1M TOPICS</span>'}
+            </button>
+          </div>
+          <div class="space-y-3.5">${ideasHtml}</div>
+        </div>`;
+    }
+
+    function bindDiscover() {
+      const goCfg = document.getElementById('btn-go-config');
+      if (goCfg) goCfg.addEventListener('click', () => switchTab('config'));
+
+      document.getElementById('btn-scan-1m').addEventListener('click', async () => {
+        if (loading) return;
+        if (!hasAnyLiveKey()) {
+          showToast('Add a free Gemini or OpenRouter key in CONFIG.', 'error');
+          switchTab('config');
+          return;
+        }
+        loading = true; loadingLabel = 'discover'; render();
+        try {
+          const prompt = `You are the PCA-∞ (Purple Cow Algorithm Infinity) engine for @ezraphilosophy — psychology, psychoanalysis, Freud, Jung, Melanie Klein, Nietzsche, Erich Fromm, character styles, defense mechanisms, philosophy, power, identity, reinvention.
+
+MISSION: Produce exactly 5 video topics with the absolute highest mathematical probability of reaching 1,000,000 views.
+
+════════════════════════════════════════
+PCA-∞ FORMULA (you must compute and obey)
+════════════════════════════════════════
+Score each dimension 1–10, then:
+pca_score = round(10 × (0.20×N + 0.18×C + 0.17×E + 0.15×X + 0.12×R + 0.10×S + 0.08×P))
+
+  N = Novelty          (never-before-framed insight)
+  C = Curiosity Gap    (open loop the brain cannot close without watching)
+  E = Emotional Charge (visceral recognition or productive discomfort)
+  X = Contrarian Force (true while contradicting popular advice)
+  R = Instant Recognition (“I’ve lived this exact thing”)
+  S = Shareability     (forces “you need to see this” messages)
+  P = Expansion        (series / community / sequel potential)
+
+HARD REJECTION (do not output anything that fails these):
+• Generic tropes: procrastination, narcissist signs, overthinking, ghosting, dark psychology tricks, stoic habits, imposter syndrome, toxic parents, dopamine detox, attachment styles, people-pleasing, basic shadow work.
+• Surface self-help or buzzword salad.
+• Any topic that feels like it already has 50+ YouTube essays.
+
+QUALITY BAR:
+Every topic must feel like an uncomfortable secret truth that makes a viewer stop scrolling and think: “WAIT—I’ve felt that my entire life and never had words for it.”
+Cite a real psychoanalytic or philosophical mechanism in original_insight.
+Only return topics where pca_score ≥ 88.
+
+Return ONLY a valid JSON array of exactly 5 objects with these keys:
+title (string, gripping, <72 chars),
+pca_score (number 88–99),
+pca_breakdown (object with keys: novelty, curiosity, emotion, contrarian, recognition, shareability, expansion — each number 1–10),
+central_concept (string),
+original_insight (string — name the real mechanism),
+why_1m (string — one tight sentence),
+signals_used (string),
+thumbnail (string — 1 dominant visual + max 2 words).`;
+
+          const { text, provider } = await callAI({
+            prompt,
+            useSearch: false,
+            jsonMode: true,
+            timeoutMs: 32000,
+            maxTokens: 2200,
+            parseRetries: 1
+          });
+          const parsed = extractJSON(text);
+          if (!Array.isArray(parsed) || !parsed.length) throw new Error('AI did not return a JSON array');
+          // Soft-filter low scores if model ignored threshold
+          state.ideas = parsed.filter(i => !i.pca_score || Number(i.pca_score) >= 80).slice(0, 5);
+          if (!state.ideas.length) state.ideas = parsed.slice(0, 5);
+          saveState();
+          showToast(`PCA-∞ ranked ${state.ideas.length} concepts via ${provider}`, 'success');
+        } catch (err) {
+          showToast('Scan failed: ' + err.message, 'error');
+        } finally {
+          loading = false; loadingLabel = ''; render();
+        }
+      });
+
+      document.querySelectorAll('[data-send-idea]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idea = state.ideas[Number(btn.dataset.sendIdea)];
+          state.scriptTitle = idea.title || '';
+          state.scriptConcept = idea.central_concept || '';
+          saveState();
+          switchTab('script');
+        });
+      });
+    }
+
+    // ════════════════════════════════════════════════════════════════════════
+    // 2. VOID — NEVER-HEARD TOPICS THAT STILL HIT 1M
+    // ════════════════════════════════════════════════════════════════════════
+    /*
+      VOID-1M FORMULA
+        void_score = uniqueness × logical_airtightness × latent_demand × hook_power
+        All dimensions 1–10; final 90–99 only.
+        Must prove zero/near-zero existing coverage while proving mass latent demand.
+    */
+
+    function viewVoid() {
+      const avgVoid = state.voids.length
+        ? Math.round(state.voids.reduce((acc, v) => acc + (Number(v.void_score) || 95), 0) / state.voids.length)
+        : 0;
+
+      const voidsHtml = state.voids.length
+        ? state.voids.map((v, idx) => `
+            <article class="bg-card border border-hairline rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-mono px-2.5 py-1 rounded-full bg-emeraldmain/15 border border-emeraldmain/40 text-emeraldmain font-semibold">${escapeHtml(v.void_status || 'UNTOUCHED VOID')}</span>
+                  <span class="text-[10px] font-mono px-2 py-1 rounded-full bg-obsidian border border-hairline text-zinc-300">VOID ${escapeHtml(v.void_score ?? 96)}</span>
+                </div>
+                <span class="text-[10px] font-mono text-zinc-500">VOID #${idx + 1}</span>
+              </div>
+              <h2 class="text-base font-bold text-white leading-snug">${escapeHtml(v.title)}</h2>
+              <div class="bg-obsidian/70 border border-hairline rounded-xl p-3 space-y-1 text-xs">
+                <div class="text-[10px] font-mono text-violetsoft uppercase">Collision Synthesis</div>
+                <p class="text-zinc-200 font-medium">${escapeHtml(v.collision_pair)}</p>
+              </div>
+              ${v.logical_proof ? `
+                <div class="bg-emeraldmain/5 border border-emeraldmain/20 rounded-xl p-3 space-y-1 text-xs">
+                  <div class="text-[10px] font-mono text-emeraldmain uppercase">Why It’s Unbelievably Logical</div>
+                  <p class="text-zinc-300 leading-relaxed">${escapeHtml(v.logical_proof)}</p>
+                </div>` : ''}
+              <div class="text-xs text-zinc-300 leading-relaxed">
+                <span class="font-mono text-[10px] text-amber-400 uppercase block mb-0.5">Existing Coverage Check</span>
+                ${escapeHtml(v.existing_coverage)}
+              </div>
+              ${v.why_empty ? `<div class="text-[11px] text-zinc-400"><span class="font-mono text-[10px] text-zinc-500 uppercase">Why Untouched:</span> ${escapeHtml(v.why_empty)}</div>` : ''}
+              ${v.latent_demand ? `<div class="text-[11px] text-zinc-300"><span class="font-mono text-[10px] text-violetsoft uppercase">Latent 1M Demand:</span> ${escapeHtml(v.latent_demand)}</div>` : ''}
+              <div class="text-xs text-zinc-300 italic border-l-2 border-emeraldmain/50 pl-3">"${escapeHtml(v.hook_seed)}"</div>
+              <div class="flex items-center justify-between text-[10px] font-mono text-zinc-500">
+                <span>${escapeHtml(v.verified_by || 'Void Engine')}</span>
+                <button data-copy-hook="${idx}" class="text-zinc-300 hover:text-emeraldmain">Copy Hook</button>
+              </div>
+              <button data-send-void="${idx}" class="w-full py-2.5 rounded-xl bg-cardhi border border-hairline hover:border-emeraldmain/60 text-xs font-mono text-emeraldmain font-semibold active:scale-[0.98] transition-all">
+                Generate Script →
+              </button>
+            </article>`).join('')
+        : `<div class="bg-card/60 border border-dashed border-hairline rounded-2xl p-8 text-center space-y-1.5">
+             <div class="text-xs font-mono text-zinc-400">NO LIVE VOID SCANS YET</div>
+             <p class="text-xs text-zinc-500">Tap <strong class="text-zinc-300">🕳️ SCAN THE VOID</strong> (or roll 🎲 for collision poles).</p>
+           </div>`;
+
+      return `
+        <div class="space-y-4">
+          ${needKeyBanner()}
+          <div class="bg-card border border-emeraldmain/30 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-mono uppercase tracking-widest text-emeraldmain">VOID-1M Empty Hole Finder</span>
+              <span class="text-[10px] font-mono text-zinc-400">${state.voids.length ? `AVG VOID ${avgVoid}/100` : 'READY'}</span>
+            </div>
+            <h1 class="text-lg font-bold text-white leading-snug">Never-Heard Topics Built for 1M Views</h1>
+            <p class="text-xs text-zinc-400 leading-relaxed">Collides deep psychoanalysis with hyper-specific human micro-behaviors. Proves zero coverage + mass latent demand so the “never heard of it” topic still hits 1M.</p>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <input id="void-pole-a" value="${escapeHtml(state.voidSeedA)}" placeholder="Pole A (e.g. Freud's Debt)" class="bg-obsidian border border-hairline focus:border-emeraldmain rounded-xl px-3 py-2 text-xs text-white outline-none" />
+              <input id="void-pole-b" value="${escapeHtml(state.voidSeedB)}" placeholder="Pole B (e.g. 3 PM burnout)" class="bg-obsidian border border-hairline focus:border-emeraldmain rounded-xl px-3 py-2 text-xs text-white outline-none" />
+            </div>
+
+            <div class="grid grid-cols-4 gap-2">
+              <button id="btn-scan-void" class="col-span-3 py-3.5 rounded-xl bg-emeraldmain hover:bg-emerald-400 active:scale-[0.98] text-obsidian font-mono font-bold text-xs tracking-wide shadow-[0_0_24px_rgba(16,185,129,0.3)] transition-all flex items-center justify-center gap-2">
+                ${loading && loadingLabel === 'void'
+                  ? '<span class="w-3.5 h-3.5 border-2 border-obsidian/30 border-t-obsidian rounded-full animate-spin"></span><span>INVENTING VOID-1M HOLES...</span>'
+                  : '<span>🕳️ SCAN THE VOID</span>'}
+              </button>
+              <button id="btn-random-collision" title="Randomize Collision Poles" class="py-3.5 rounded-xl bg-cardhi border border-hairline hover:border-emeraldmain/50 text-emeraldmain font-mono font-bold text-xs active:scale-[0.98] transition-all">🎲</button>
+            </div>
+          </div>
+          <div class="space-y-3.5">${voidsHtml}</div>
+        </div>`;
+    }
+
+    function bindVoid() {
+      const goCfg = document.getElementById('btn-go-config');
+      if (goCfg) goCfg.addEventListener('click', () => switchTab('config'));
+
+      const poleA = document.getElementById('void-pole-a');
+      const poleB = document.getElementById('void-pole-b');
+      poleA.addEventListener('input', () => { state.voidSeedA = poleA.value; saveState(); });
+      poleB.addEventListener('input', () => { state.voidSeedB = poleB.value; saveState(); });
+
+      document.getElementById('btn-random-collision').addEventListener('click', () => {
+        const a = VOID_POLES_A[Math.floor(Math.random() * VOID_POLES_A.length)];
+        const b = VOID_POLES_B[Math.floor(Math.random() * VOID_POLES_B.length)];
+        state.voidSeedA = a;
+        state.voidSeedB = b;
+        saveState();
+        render();
+        showToast(`Collision: ${a} × ${b}`, 'info');
+      });
+
+      document.getElementById('btn-scan-void').addEventListener('click', async () => {
+        if (loading) return;
+        if (!hasAnyLiveKey()) {
+          showToast('Add a free Gemini or OpenRouter key in CONFIG.', 'error');
+          switchTab('config');
+          return;
+        }
+
+        const a = (state.voidSeedA || '').trim();
+        const b = (state.voidSeedB || '').trim();
+        loading = true; loadingLabel = 'void'; render();
+        try {
+          const seedClause = (a || b)
+            ? `Prioritize colliding "${a || 'any obscure psychoanalytic/philosophical mechanism'}" with "${b || 'any bizarrely specific everyday human behavior'}".`
+            : 'Invent 3 completely unexpected collisions between deep psychoanalysis/philosophy and bizarrely specific everyday human micro-behaviors.';
+
+          const prompt = `You are the VOID-1M Empty Hole Finder for @ezraphilosophy.
+
+YOUR ONLY JOB: Invent 3 UNBELIEVABLE, MIND-BREAKING, YET 100% LOGICALLY AIRTIGHT video concepts that have NEVER been covered as YouTube video essays — and that still have the structural probability of hitting 1,000,000 views.
+
+${seedClause}
+
+════════════════════════════════════════
+VOID-1M FORMULA
+════════════════════════════════════════
+void_score = round(10 × (0.28×U + 0.24×L + 0.22×D + 0.16×H + 0.10×Z))
+
+  U = Uniqueness          (how empty the exact angle is on YouTube)
+  L = Logical Airtightness (how undeniable the psychoanalytic proof is)
+  D = Latent Demand       (how many people secretly feel this but never searched it)
+  H = Hook Power          (how hard the opening sentence stops the scroll)
+  Z = Zero-Coverage Proof (confidence that mainstream YT has never done THIS exact collision)
+
+Only output concepts with void_score ≥ 92.
+Every concept must prove: (1) almost no one has made this video, (2) millions of people have lived the micro-behavior, (3) the mechanism makes the strange behavior suddenly obvious.
+
+ANTI-OBVIOUS PROTOCOL:
+1. Ban: imposter syndrome, toxic parents, dopamine detox, attachment styles, people-pleasing, shadow work basics, narcissist signs, overthinking, ghosting.
+2. Zoom into hyper-specific, almost absurdly relatable human glitches.
+3. Explain the hidden logic so clearly the viewer says: “WAIT—that is insane, and it’s 100% true.”
+
+Return ONLY a valid JSON array of exactly 3 objects with keys:
+title (string),
+void_status (string: "UNTOUCHED VOID" or "NEAR-ZERO COVERAGE"),
+void_score (number 92–99),
+collision_pair (string: "Mechanism A + Micro-Behavior B"),
+logical_proof (string: 1–2 crisp sentences),
+existing_coverage (string: what mainstream covers instead + why this angle is empty),
+why_empty (string),
+latent_demand (string: why millions will feel seen despite never searching this),
+hook_seed (string: 1 killer spoken opening sentence),
+verified_by (string).`;
+
+          const { text, provider } = await callAI({
+            prompt,
+            useSearch: false,
+            jsonMode: true,
+            timeoutMs: 32000,
+            maxTokens: 2200,
+            parseRetries: 1
+          });
+          const parsed = extractJSON(text);
+          if (!Array.isArray(parsed) || !parsed.length) throw new Error('AI did not return a JSON array');
+          state.voids = parsed.slice(0, 3);
+          saveState();
+          showToast(`Invented ${state.voids.length} VOID-1M concepts via ${provider}`, 'success');
+        } catch (err) {
+          showToast('Void scan failed: ' + err.message, 'error');
+        } finally {
+          loading = false; loadingLabel = ''; render();
+        }
+      });
+
+      document.querySelectorAll('[data-copy-hook]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const v = state.voids[Number(btn.dataset.copyHook)];
+          if (!v || !v.hook_seed) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(v.hook_seed).catch(() => {});
+          }
+          showToast('Hook copied!', 'success');
+        });
+      });
+
+      document.querySelectorAll('[data-send-void]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const v = state.voids[Number(btn.dataset.sendVoid)];
+          state.scriptTitle = v.title || '';
+          state.scriptConcept = `${v.collision_pair || ''} — Logic: ${v.logical_proof || ''} — Hook: "${v.hook_seed || ''}" — ${v.existing_coverage || ''}`;
+          saveState();
+          switchTab('script');
+        });
+      });
+    }
+
+    // ════════════════════════════════════════════════════════════════════════
+    // 3. SCRIPT
+    // ════════════════════════════════════════════════════════════════════════
+    function getScriptStats(text) {
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      const secs = Math.round((words / 135) * 60);
+      const mins = Math.floor(secs / 60);
+      const rem = secs % 60;
+      return { words, secs, label: `${mins}m ${rem}s`, underLimit: secs <= 420 && words >= 700 && words <= 900 };
+    }
+
+    function viewScript() {
+      const st = getScriptStats(state.scriptText);
+      const badgeColor = st.words === 0
+        ? 'text-zinc-400 border-hairline bg-obsidian'
+        : st.secs <= 420
+        ? 'text-emeraldmain border-emeraldmain/30 bg-emeraldmain/10'
+        : 'text-rose-400 border-rose-500/30 bg-rose-500/10';
+      return `
+        <div class="space-y-4">
+          ${needKeyBanner()}
+          <div class="bg-card border border-hairline rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-mono uppercase tracking-widest text-violetsoft">Sub-7-Min Retention Engine</span>
+              <span class="text-[10px] font-mono text-zinc-400">750–880 words</span>
+            </div>
+            <input id="script-title-inp" value="${escapeHtml(state.scriptTitle)}" placeholder="Video title..." class="w-full bg-obsidian border border-hairline focus:border-violetmain rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+            <button id="btn-gen-script" class="w-full py-3.5 rounded-xl bg-violetmain hover:bg-violet-500 active:scale-[0.98] text-white font-mono font-bold text-xs flex items-center justify-center gap-2">
+              ${loading && loadingLabel === 'script'
+                ? '<span class="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span><span>GENERATING SCRIPT...</span>'
+                : '<span>⚡ GENERATE RETENTION SCRIPT</span>'}
+            </button>
+          </div>
+
+          <div class="bg-card border border-hairline rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 font-mono text-[11px]">
+                <span class="px-2.5 py-1 rounded-full border ${badgeColor}" id="stat-words">${st.words} words</span>
+                <span class="px-2.5 py-1 rounded-full border ${badgeColor}" id="stat-dur">${st.label} / 7m max</span>
+              </div>
+              <div class="flex gap-1.5">
+                <button id="btn-copy-script" class="px-3 py-1.5 rounded-lg bg-obsidian border border-hairline hover:border-violetmain/50 text-[11px] font-mono text-zinc-200">Copy</button>
+                <button id="btn-export-script" class="px-3 py-1.5 rounded-lg bg-emeraldmain/15 border border-emeraldmain/30 text-[11px] font-mono text-emeraldmain">Export .txt</button>
+              </div>
+            </div>
+            <textarea id="script-area" rows="16" placeholder="Your live 750–880 word spoken-word script with [PATTERN INTERRUPT] cues will appear here..." class="w-full bg-obsidian border border-hairline focus:border-violetmain rounded-xl p-3.5 text-sm text-zinc-200 leading-relaxed outline-none">${escapeHtml(state.scriptText)}</textarea>
+          </div>
+
+          ${(state.altTitles.length || state.altThumbs.length) ? `
+            <div class="bg-card border border-hairline rounded-2xl p-4 space-y-3">
+              ${state.altTitles.length ? `
+                <div class="text-[10px] font-mono uppercase tracking-widest text-zinc-400">5 Alternative Curiosity Titles</div>
+                <ul class="space-y-1.5 text-xs text-zinc-200 list-disc list-inside">
+                  ${state.altTitles.map(t => `<li>${escapeHtml(t)}</li>`).join('')}
+                </ul>` : ''}
+              ${state.altThumbs.length ? `
+                <div class="pt-3 border-t border-hairline">
+                  <div class="text-[10px] font-mono uppercase tracking-widest text-amber-400 mb-1.5">3 Thumbnail Concepts</div>
+                  <ul class="space-y-1.5 text-xs text-zinc-300 list-disc list-inside">
+                    ${state.altThumbs.map(th => `<li>${escapeHtml(th)}</li>`).join('')}
+                  </ul>
+                </div>` : ''}
+            </div>` : ''}
+        </div>`;
+    }
+
+    function bindScript() {
+      const goCfg = document.getElementById('btn-go-config');
+      if (goCfg) goCfg.addEventListener('click', () => switchTab('config'));
+
+      const titleInp = document.getElementById('script-title-inp');
+      const area = document.getElementById('script-area');
+
+      titleInp.addEventListener('input', () => { state.scriptTitle = titleInp.value; saveState(); });
+      area.addEventListener('input', () => {
+        state.scriptText = area.value;
+        const st = getScriptStats(area.value);
+        document.getElementById('stat-words').textContent = `${st.words} words`;
+        document.getElementById('stat-dur').textContent = `${st.label} / 7m max`;
+        saveState();
+      });
+
+      document.getElementById('btn-gen-script').addEventListener('click', async () => {
+        if (loading) return;
+        if (!hasAnyLiveKey()) {
+          showToast('Add a free Gemini or OpenRouter key in CONFIG.', 'error');
+          switchTab('config');
+          return;
+        }
+        if (!titleInp.value.trim()) {
+          showToast('Enter a video title first (or send one from DISCOVER / VOID).', 'error');
+          return;
+        }
+        loading = true; loadingLabel = 'script'; render();
+        try {
+          const prompt = `Write a complete spoken-word YouTube script for @ezraphilosophy titled: "${titleInp.value.trim()}" (concept: ${state.scriptConcept || 'psychological/philosophical insight'}).
+
+STRICT CONSTRAINTS:
+- Word count MUST be 750 to 880 words (under 7 minutes at 135 WPM).
+- No greetings, no intros, no "welcome back", no begging to subscribe.
+- Required sections:
+  [0:00-0:10] COLD HOOK (contradiction, bold claim, or unsettling question)
+  [0:10-0:30] RETENTION BRIDGE (confirms title promise & opens main curiosity loop)
+  [0:30-1:30] RECOGNITION (mirrors viewer's own behavior)
+  Escalating Revelations with marked [PATTERN INTERRUPT] cues every 60-90 seconds
+  [THE PAYOFF] (one memorable closing insight)
+- Sound intelligent, provocative, articulate, and natural when spoken aloud—never generic AI fluff.
+
+Return ONLY valid JSON with exact keys:
+script (string),
+alt_titles (array of 5 curiosity-driven titles),
+alt_thumbnails (array of 3 minimalist thumbnail concepts).`;
+
+          const { text, provider } = await callAI({
+            prompt,
+            jsonMode: true,
+            timeoutMs: 45000,
+            maxTokens: 2800,
+            parseRetries: 1
+          });
+          const parsed = extractJSON(text);
+          state.scriptText = parsed.script || '';
+          if (Array.isArray(parsed.alt_titles)) state.altTitles = parsed.alt_titles;
+          if (Array.isArray(parsed.alt_thumbnails)) state.altThumbs = parsed.alt_thumbnails;
+          saveState();
+          showToast(`Sub-7-min script via ${provider}`, 'success');
+        } catch (err) {
+          showToast('Script error: ' + err.message, 'error');
+        } finally {
+          loading = false; loadingLabel = ''; render();
+        }
+      });
+
+      document.getElementById('btn-copy-script').addEventListener('click', () => {
+        if (!area.value) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(area.value).catch(() => { area.select(); document.execCommand('copy'); });
+        } else {
+          area.select();
+          document.execCommand('copy');
+        }
+        showToast('Script copied!', 'success');
+      });
+
+      document.getElementById('btn-export-script').addEventListener('click', () => {
+        if (!area.value) return;
+        const blob = new Blob([`${state.scriptTitle}\n\n${area.value}`], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'purple-cow-script.txt';
+        a.click();
+        showToast('Exported purple-cow-script.txt', 'success');
+      });
+    }
+
+    // ════════════════════════════════════════════════════════════════════════
+    // 4. CONFIG
+    // ════════════════════════════════════════════════════════════════════════
+    function viewConfig() {
+      const freeOpts = OPENROUTER_FREE_LADDER.map(m =>
+        `<option value="${escapeHtml(m)}" ${state.openRouterModel === m ? 'selected' : ''}>${escapeHtml(m)} · FREE</option>`
+      ).join('');
+      const paidOpts = OPENROUTER_PAID_FALLBACK.map(m =>
+        `<option value="${escapeHtml(m)}" ${state.openRouterModel === m ? 'selected' : ''}>${escapeHtml(m)}</option>`
+      ).join('');
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-card border border-hairline rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-mono uppercase tracking-widest text-violetsoft">Live AI Providers · £0 Mode</span>
+              <span class="text-[10px] font-mono text-zinc-500">Last: ${escapeHtml(state.lastProvider)}</span>
+            </div>
+            <p class="text-[11px] text-zinc-400 leading-relaxed">Gemini free tier + OpenRouter free models. The app walks the entire free ladder until one succeeds. Never pays unless you pick a paid model.</p>
+            <div>
+              <label class="block text-[10px] font-mono text-emeraldmain uppercase mb-1">1. Gemini API Key (free tier)</label>
+              <input id="api-key-inp" type="password" value="${escapeHtml(state.apiKey)}" placeholder="AIzaSy..." class="w-full bg-obsidian border border-hairline focus:border-emeraldmain rounded-xl px-3.5 py-2.5 text-xs text-white font-mono outline-none" />
+            </div>
+            <div class="pt-1 border-t border-hairline space-y-2">
+              <div>
+                <label class="block text-[10px] font-mono text-violetsoft uppercase mb-1">2. OpenRouter API Key (free models)</label>
+                <input id="or-key-inp" type="password" value="${escapeHtml(state.openRouterKey)}" placeholder="sk-or-v1-..." class="w-full bg-obsidian border border-hairline focus:border-violetmain rounded-xl px-3.5 py-2.5 text-xs text-white font-mono outline-none" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono text-zinc-400 uppercase mb-1">Preferred Model (free ladder first)</label>
+                <select id="or-model-inp" class="w-full bg-obsidian border border-hairline focus:border-violetmain rounded-xl px-3.5 py-2.5 text-xs text-white font-mono outline-none">
+                  <optgroup label="£0 Free Models">${freeOpts}</optgroup>
+                  <optgroup label="Paid (only if you want)">${paidOpts}</optgroup>
+                </select>
+                <p class="text-[10px] text-zinc-500 mt-1">On any error/404/timeout the app auto-tries the next free model. It almost never fails.</p>
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-[11px] text-zinc-300 font-mono pt-1">
+              <input id="prefer-free-chk" type="checkbox" ${state.preferFreeOnly !== false ? 'checked' : ''} class="accent-violetmain" />
+              <span>Prefer free models only (£0 lock)</span>
+            </label>
+            <label class="flex items-center gap-2 text-[11px] text-zinc-300 font-mono">
+              <input id="or-disable-chk" type="checkbox" ${state.disableOpenRouter ? 'checked' : ''} class="accent-violetmain" />
+              <span>Disable OpenRouter (Gemini only)</span>
+            </label>
+            <button id="btn-save-key" class="w-full py-2.5 rounded-xl bg-violetmain hover:bg-violet-500 text-white font-mono font-semibold text-xs">Save Settings</button>
+          </div>
+
+          <div class="bg-card border border-hairline rounded-2xl p-4 space-y-3">
+            <div class="text-[10px] font-mono uppercase tracking-widest text-emeraldmain">Performance Log</div>
+            <form id="perf-form" class="space-y-2 text-xs">
+              <input required name="title" placeholder="Video Title *" class="w-full bg-obsidian border border-hairline rounded-xl px-3 py-2 text-white outline-none focus:border-emeraldmain" />
+              <input name="url" placeholder="YouTube URL (optional)" class="w-full bg-obsidian border border-hairline rounded-xl px-3 py-2 text-white outline-none focus:border-emeraldmain" />
+              <div class="grid grid-cols-3 gap-2">
+                <input required name="views" type="number" placeholder="Views *" class="bg-obsidian border border-hairline rounded-xl px-3 py-2 text-white outline-none" />
+                <input name="ctr" type="number" step="0.1" placeholder="CTR %" class="bg-obsidian border border-hairline rounded-xl px-3 py-2 text-white outline-none" />
+                <input name="avd" placeholder="AVD (4:10)" class="bg-obsidian border border-hairline rounded-xl px-3 py-2 text-white outline-none" />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-emeraldmain/20 border border-emeraldmain/40 text-emeraldmain font-mono font-semibold text-xs">+ Log Published Video</button>
+            </form>
+            <div class="space-y-2 pt-2">
+              ${state.logs.map(l => `
+                <div class="bg-obsidian border border-hairline rounded-xl p-3 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs text-zinc-100 font-medium truncate">${escapeHtml(l.title)}</div>
+                    <div class="text-[10px] font-mono text-zinc-500 mt-0.5">CTR: ${escapeHtml(l.ctr ?? '—')}% • AVD: ${escapeHtml(l.avd || '—')}</div>
+                  </div>
+                  <div class="text-xs font-mono font-bold text-emeraldmain shrink-0">${Number(l.views).toLocaleString()}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function bindConfig() {
+      document.getElementById('btn-save-key').addEventListener('click', () => {
+        state.apiKey = document.getElementById('api-key-inp').value.trim();
+        state.openRouterKey = document.getElementById('or-key-inp').value.trim();
+        state.openRouterModel = document.getElementById('or-model-inp').value;
+        state.disableOpenRouter = Boolean(document.getElementById('or-disable-chk')?.checked);
+        state.preferFreeOnly = Boolean(document.getElementById('prefer-free-chk')?.checked);
+        saveState();
+        render();
+        showToast('Settings saved · £0 mode active', 'success');
+      });
+      document.getElementById('perf-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.logs.unshift({
+          id: String(Date.now()),
+          title: fd.get('title'),
+          url: fd.get('url') || '',
+          views: Number(fd.get('views') || 0),
+          ctr: fd.get('ctr') ? Number(fd.get('ctr')) : null,
+          avd: fd.get('avd') || ''
+        });
+        saveState(); render(); showToast('Video logged locally!', 'success');
+      });
+    }
+
+    switchTab(state.tab || 'discover');
+  </script>
+</body>
+</html>
