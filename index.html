@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
-<title>Purple Cow Fixed — evidence or kill it</title>
+<title>Purple Cow v7 — one-button scan, evidence or kill it</title>
 <style>
 :root{
   --bg:#12081f; --bg2:#1a0d2e; --panel:#201238; --panel2:#2a1850;
@@ -44,7 +44,7 @@ button.small{min-height:40px;padding:7px 11px;font-size:14px}
 label.field{display:block;margin:12px 0}
 label.field>span{display:block;font-weight:700;font-size:14px;margin-bottom:5px}
 label.field>span .hint{font-weight:400;color:var(--faint)}
-input[type=text],input[type=number],input[type=date],textarea,select{
+input[type=text],input[type=number],input[type=date],input[type=password],textarea,select{
   width:100%;background:#150a28;border:1px solid var(--line);color:var(--ink);
   border-radius:12px;padding:12px;font-size:16px;min-height:48px;font-family:inherit;
 }
@@ -96,11 +96,11 @@ ol.flop li{margin:7px 0}
 .option .flag{color:var(--warn);font-size:12px;font-weight:800;display:block;margin-top:3px}
 .option .ok{color:var(--good);font-size:12px;font-weight:800;display:block;margin-top:3px}
 nav.tabs{
-  position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(4,1fr);
+  position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(5,1fr);
   background:rgba(18,8,31,.97);border-top:1px solid var(--line);
   padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
 }
-nav.tabs button{background:none;border:none;border-radius:0;min-height:62px;font-size:13px;letter-spacing:.1em;font-weight:800;color:var(--faint);flex-direction:column;gap:2px}
+nav.tabs button{background:none;border:none;border-radius:0;min-height:62px;font-size:11px;letter-spacing:.1em;font-weight:800;color:var(--faint);flex-direction:column;gap:2px}
 nav.tabs button .ic{font-size:19px;line-height:1}
 nav.tabs button.active{color:#fff;background:#2a1850;box-shadow:inset 0 3px 0 var(--accent)}
 section.tab{display:none}
@@ -117,13 +117,27 @@ details p,details li{color:var(--muted);font-size:15px}
 footer{color:var(--faint);font-size:13px;padding:10px 2px 20px}
 .hidden{display:none!important}
 @media(max-width:420px){.big-score{font-size:60px}.brand h1{font-size:22px}}
+.scan-hero{text-align:left}
+button.mega{width:100%;min-height:84px;font-size:21px;font-weight:900;letter-spacing:.04em;border-radius:18px;
+  background:linear-gradient(135deg,#7c3aed,#a855f7 55%,#d946ef);border:2px solid var(--accent2);color:#fff;
+  box-shadow:0 10px 34px rgba(168,85,247,.45)}
+button.mega:disabled{opacity:.65}
+ol.steps{list-style:none;margin:14px 0 0;padding:0}
+ol.steps li{padding:8px 12px;margin:6px 0;border:1px solid var(--line);border-radius:10px;color:var(--faint);font-weight:700;font-size:14px}
+ol.steps li.doing{color:#fff;border-color:var(--accent);background:#33155e}
+ol.steps li.done{color:var(--good);border-color:#14532d}
+.cand.top-pick{border:2px solid var(--accent);box-shadow:0 0 0 1px var(--accent),0 12px 40px rgba(168,85,247,.35)}
+.minibars{margin:10px 0}
+.minibar{display:grid;grid-template-columns:86px 1fr 52px;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin:3px 0}
+.minibar .bar{margin:0}
+.minibar b{color:var(--accent2);text-align:right}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand">
     <h1>PURPLE <span class="cow">COW</span></h1>
-    <span class="tag">Evidence first. Familiar pain, sharper frame. No evidence, no score.</span>
+    <span class="tag">One button. Evidence first. Familiar pain, sharper frame.</span>
   </div>
   <div class="top-actions">
     <button type="button" class="small" id="btnExport">Export JSON</button>
@@ -131,12 +145,95 @@ footer{color:var(--faint);font-size:13px;padding:10px 2px 20px}
     <input type="file" id="importFile" accept="application/json,.json" class="hidden">
     <button type="button" class="small ghost" id="btnReset">Reset to demo</button>
   </div>
-  <p class="sub" style="margin-top:8px">£0 forever. No keys, no accounts, nothing leaves this device. Every number below is one <b>you</b> typed in from YouTube / Studio. Scores are plain maths you can read — not a probability, not a promise.</p>
+  <p class="sub" style="margin-top:8px">£0. SCAN finds highest-probability topics in one tap — free AI if you paste a free key (stays on this device), offline engine if you don't. Scan scores are <b>provisional, capped at 79</b>, until real competitor numbers replace AI estimates. Plain maths, never a promise.</p>
 </header>
 
 <main>
+<!-- ================= SCAN ================= -->
+<section class="tab active" id="tab-scan" aria-label="Scan for topics">
+  <div class="card scan-hero">
+    <h2>One button. Highest-probability topics.</h2>
+    <p class="sub">Reads your channel data, checks live search phrases, generates 12 candidates with free AI (or the offline engine), scores every one with the same maths as SCORE, ranks them. <b>Scores are PROVISIONAL, capped at 79</b> — AI evidence is estimated until real competitor numbers replace it. Nothing here guarantees views; it stacks the odds and shows its working.</p>
+    <button type="button" class="mega" id="btnScan">SCAN FOR MILLION-VIEW TOPICS</button>
+    <p class="sub" id="scanMode" style="margin-top:10px"></p>
+    <ol class="steps" id="scanSteps">
+      <li data-step="channel">Reading your channel data</li>
+      <li data-step="demand">Checking live search demand</li>
+      <li data-step="generate">Generating candidates</li>
+      <li data-step="score">Scoring + ranking</li>
+    </ol>
+    <div id="scanStatus"></div>
+    <div id="scanPhrases"></div>
+  </div>
+
+  <div id="scanResults"></div>
+
+  <details id="aiSettings">
+    <summary>Free AI settings</summary>
+    <p class="sub">Paste a <b>free</b> key once — it is saved only in this browser's localStorage, never sent anywhere except that provider, and stripped out of JSON exports. Free tiers have daily limits; hitting one just means scan again tomorrow or use offline mode. No key? SCAN still runs offline.</p>
+    <label class="field"><span>Provider</span>
+      <select id="aiProvider">
+        <option value="gemini">Gemini (free tier)</option>
+        <option value="openrouter">OpenRouter (free models)</option>
+        <option value="offline">Offline only (no AI)</option>
+      </select></label>
+    <label class="field"><span>API key <span class="hint">— stored on this device only</span></span>
+      <input type="password" id="aiKey" autocomplete="off" placeholder="Paste free Gemini / OpenRouter key"></label>
+    <div id="geminiModels">
+      <label class="field"><span>Gemini model</span>
+        <select id="aiGeminiModel">
+          <option value="gemini-2.0-flash">gemini-2.0-flash (free default)</option>
+          <option value="gemini-2.0-flash-lite">gemini-2.0-flash-lite</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+          <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+        </select></label>
+      <p class="sub">Free key: aistudio.google.com → Get API key. Takes a minute.</p>
+    </div>
+    <div id="openrouterModels" class="hidden">
+      <label class="field"><span>OpenRouter free model</span>
+        <select id="aiOrModel">
+          <option value="deepseek/deepseek-chat-v3-0324:free">deepseek-chat-v3 :free</option>
+          <option value="meta-llama/llama-3.3-70b-instruct:free">llama-3.3-70b :free</option>
+          <option value="google/gemini-2.0-flash-exp:free">gemini-2.0-flash-exp :free</option>
+          <option value="qwen/qwen3-235b-a22b:free">qwen3-235b :free</option>
+          <option value="mistralai/mistral-small-3.1-24b-instruct:free">mistral-small :free</option>
+        </select></label>
+      <label class="field"><span>Custom model <span class="hint">(optional, overrides dropdown)</span></span>
+        <input type="text" id="aiOrCustom" autocomplete="off" placeholder="provider/model:free"></label>
+      <p class="sub">Free key: openrouter.ai → Keys. Free models rotate — if one dies, pick another or paste a current :free model above.</p>
+    </div>
+    <h3>Verify with Bob</h3>
+    <p class="sub">Honest bit: this is a static page on GitHub Pages — it <b>cannot post into your Muse chat directly</b>, and no keys/tokens are stored here. The bridge is one tap: <b>Send to Bob in chat</b> opens the share sheet (pick the Muse app) or copies the packet and opens muse.ai so you paste it into Bob's chat. If Bob is out of limits, every card has a fallback: verify it yourself with real numbers, or copy a ready prompt into any free AI chat.</p>
+  </details>
+
+  <details id="channelPanel">
+    <summary>My channel data (prefilled from Ezra — edit as it grows)</summary>
+    <p class="sub">This feeds every AI prompt and the scoring context. LOG + CALIBRATE results are merged in automatically at scan time, so the app learns from videos you log.</p>
+    <div class="grid3">
+      <label class="field"><span>Handle</span><input type="text" id="chHandle" autocomplete="off"></label>
+      <label class="field"><span>Subscribers</span><input type="number" id="chSubs" inputmode="numeric" min="0"></label>
+      <label class="field"><span>Videos</span><input type="number" id="chVideos" inputmode="numeric" min="0"></label>
+    </div>
+    <div class="grid3">
+      <label class="field"><span>Lifetime views</span><input type="number" id="chLifetime" inputmode="numeric" min="0"></label>
+      <label class="field"><span>Views last 28d</span><input type="number" id="chViews28" inputmode="numeric" min="0"></label>
+      <label class="field"><span>CTR last 28d %</span><input type="number" id="chCtr28" inputmode="decimal" step="0.1" min="0"></label>
+    </div>
+    <label class="field"><span>Average view duration (28d)</span><input type="text" id="chAvd28" autocomplete="off"></label>
+    <label class="field"><span>Audience</span><textarea id="chAudience"></textarea></label>
+    <label class="field"><span>What wins here</span><textarea id="chLanes"></textarea></label>
+    <label class="field"><span>Winners <span class="hint">— one per line: Title | views | CTR%</span></span><textarea id="chWinners"></textarea></label>
+    <label class="field"><span>Losers <span class="hint">— one per line: Title | impressions | CTR%</span></span><textarea id="chLosers"></textarea></label>
+  </details>
+
+  <div class="card">
+    <h2>Scan history</h2>
+    <div id="scanHistory"><p class="sub">No scans yet. Hit the big button.</p></div>
+  </div>
+</section>
+
 <!-- ================= SCORE ================= -->
-<section class="tab active" id="tab-score" aria-label="Score a topic">
+<section class="tab" id="tab-score" aria-label="Score a topic">
   <details>
     <summary>How to score a topic in under 3 minutes</summary>
     <ol>
@@ -412,13 +509,14 @@ footer{color:var(--faint);font-size:13px;padding:10px 2px 20px}
 </section>
 
 <footer>
-  Purple Cow Fixed. Deterministic maths, manual evidence, saved only on this device (export JSON to back up or move phones).
+  Purple Cow v7. One-button scan, free AI optional, deterministic scoring, saved only on this device (export JSON to back up; API key is stripped from exports).
   A high score means the evidence is strong — it never means views are guaranteed. The manual under the video is worth more than the score that picked the topic.
 </footer>
 </main>
 
 <nav class="tabs" aria-label="Purple Cow tabs">
-  <button type="button" data-tab="score" class="active"><span class="ic">◎</span>SCORE</button>
+  <button type="button" data-tab="scan" class="active"><span class="ic">⌁</span>SCAN</button>
+  <button type="button" data-tab="score"><span class="ic">◎</span>SCORE</button>
   <button type="button" data-tab="package"><span class="ic">▦</span>PACKAGE</button>
   <button type="button" data-tab="log"><span class="ic">☰</span>LOG</button>
   <button type="button" data-tab="calibrate"><span class="ic">⚖</span>CALIBRATE</button>
@@ -427,8 +525,8 @@ footer{color:var(--faint);font-size:13px;padding:10px 2px 20px}
 <script>
 "use strict";
 /* ============================================================
-   PURPLE COW FIXED — deterministic scoring, manual evidence.
-   No network calls. No keys. Every number is typed in by hand.
+   PURPLE COW v7 — one-button scan, deterministic scoring.
+   AI proposes, maths disposes. AI evidence is estimated and capped.
    Scoring is pure maths: read it, argue with it, change weights.
    ============================================================ */
 
@@ -649,9 +747,299 @@ function voidGate(views, subs, ageDays){
   return { pass: reasons.length === 0, reasons: reasons, calc: c };
 }
 
+
+/* ================= v7 SCAN engine (pure, testable) =================
+   One button on top, complexity underneath. AI proposes, maths disposes.
+   AI-estimated evidence is UNVERIFIED: scan scores are provisional and
+   hard-capped at 79 until real competitor numbers replace the estimates. */
+var CHANNEL_DATA = {
+  handle:"@ezraphilosophy", subs:2290, videos:254, lifetimeViews:275540,
+  views28:8600, ctr28:4.9, avd28:"2:47",
+  audience:"Mostly male, core 25–34 then 18–24. US 38%, UK 3%. 89% new viewers, 0% regulars — discovery works, loyalty doesn't yet. Browse 52.8%, Search 34.3%, Suggested only 3.1%.",
+  winners:[
+    { title:"How to Stop Being a Normie", views:39504, ctr:4.7 },
+    { title:"Max Stirner Explained", views:19820, ctr:6.2 },
+    { title:"You Owe Nothing to Anyone", views:18138, ctr:6.3 },
+    { title:"Nietzsche on Truth", views:12556, ctr:9.6 },
+    { title:"AI Companions Reveal Something Disturbing About Human Nature", views:1634, ctr:5.0 },
+    { title:"Therapy Culture Is Making You Impossible to Love", views:512, ctr:"" }
+  ],
+  losers:[
+    { title:"The fear of being understood", impressions:43, ctr:0.0, note:"generic being-seen phrasing" },
+    { title:"Google Maps video", impressions:339, ctr:0.9, note:"mundane topic, no identity enemy" },
+    { title:"Why You Hate the Person Who Saved You", impressions:111, ctr:0.9, note:"relationship-resentment framing" },
+    { title:"Generic relationship / self-help lane", impressions:"", ctr:"0.0–2.3", note:"pull away / healing / inner-child phrasing dies on this channel" }
+  ],
+  lanes:"Identity-script videos (normie, spooks, mask, debt, performance, approval) and dangerous-thinker videos (Stirner, Nietzsche, Foucault). Familiar pain, sharper frame. The viewer is hyper-self-aware, feels he performs a socially-approved life, and clicks recognition + contempt for the script. He does NOT click healing, therapy-speak or generic self-help."
+};
+
+function titleKey(t){
+  return String(t||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/)
+    .filter(function(w){ return w && ["the","a","an","you","your","to","of","is","it","why","do","i"].indexOf(w)===-1; })
+    .join(" ");
+}
+function tokenSet(t){ var s={}; titleKey(t).split(" ").forEach(function(w){ if(w) s[w]=1; }); return s; }
+function jaccard(a,b){
+  var A=tokenSet(a), B=tokenSet(b), inter=0, uni=0, k;
+  for(k in A){ uni++; if(B[k]) inter++; }
+  for(k in B){ if(!A[k]) uni++; }
+  return uni ? inter/uni : 0;
+}
+function clampSlider(x){ var n=parseFloat(x); return isFinite(n) ? Math.max(0,Math.min(10,n)) : 5; }
+
+function normalizeCandidate(c){
+  c = c || {};
+  var sl = c.sliders || {};
+  var ev = Array.isArray(c.estimatedEvidence) ? c.estimatedEvidence : (Array.isArray(c.competitors) ? c.competitors : []);
+  ev = ev.slice(0,3).map(function(e,i){
+    e = e || {};
+    return { title:"ESTIMATE " + (i+1) + " — replace with a real video you found",
+      views:Math.max(0,Math.round(num(e.views))), subs:Math.max(0,Math.round(num(e.subs))),
+      ageDays:Math.max(1,Math.round(num(e.ageDays) || 60)) };
+  });
+  while (ev.length < 3) ev.push({ title:"ESTIMATE — replace with a real video you found", views:0, subs:0, ageDays:60 });
+  var thumb = String(c.thumbnailText || c.thumb || "").trim().toUpperCase().split(/\s+/).slice(0,4).join(" ");
+  return {
+    title:String(c.title||"").trim(),
+    pain:String(c.pain||"").trim(),
+    identity:String(c.identity||c.enemy||"").trim(),
+    thinker:String(c.thinker||"").trim(),
+    searchStem:String(c.searchStem||c.stem||"").trim(),
+    thumbnailText:thumb,
+    hook:String(c.hook||"").trim(),
+    whyNow:String(c.whyNow||"").trim(),
+    whyBlowUp:String(c.whyBlowUp||c.whyItCouldBlowUp||"").trim(),
+    flopRisk:String(c.flopRisk||"").trim(),
+    sequelTitles:(Array.isArray(c.sequelTitles)?c.sequelTitles:[]).slice(0,2).map(String),
+    sequelToWinner:!!c.sequelToWinner,
+    saturation:["few","some","flooded"].indexOf(c.saturation)>=0 ? c.saturation : "some",
+    sliders:{ recognition:clampSlider(sl.recognition), emotion:clampSlider(sl.emotion),
+      contrarian:clampSlider(sl.contrarian), retention:clampSlider(sl.retention), share:clampSlider(sl.share) },
+    estimatedEvidence:ev
+  };
+}
+
+/* Robust JSON extraction: strip fences, find the array, parse. Throws on failure. */
+function parseCandidates(text){
+  var s = String(text||"").trim();
+  s = s.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"");
+  var start = s.indexOf("["), end = s.lastIndexOf("]");
+  if (start === -1 || end <= start) throw new Error("No JSON array found in AI reply");
+  var arr = JSON.parse(s.slice(start, end+1));
+  if (!Array.isArray(arr) || !arr.length) throw new Error("AI reply was not a non-empty array");
+  var out = arr.map(normalizeCandidate).filter(function(c){ return c.title.length > 3; });
+  if (!out.length) throw new Error("AI candidates had no usable titles");
+  return out;
+}
+
+/* callFn(prompt) -> Promise<string>. One repair retry on parse failure. */
+function candidatesFromAI(callFn, prompt){
+  return callFn(prompt).then(function(raw){
+    try { return parseCandidates(raw); }
+    catch(err){
+      var repair = "Your previous reply could not be parsed as JSON. Reply with ONLY a valid JSON array of 12 candidate objects, no markdown fences, no commentary. Each object: {\"title\",\"pain\",\"identity\",\"thinker\",\"searchStem\",\"thumbnailText\",\"hook\",\"whyNow\",\"whyBlowUp\",\"flopRisk\",\"sequelTitles\":[\"\",\"\"],\"sequelToWinner\":false,\"saturation\":\"few|some|flooded\",\"sliders\":{\"recognition\":0,\"emotion\":0,\"contrarian\":0,\"retention\":0,\"share\":0},\"estimatedEvidence\":[{\"views\":0,\"subs\":0,\"ageDays\":0},{\"views\":0,\"subs\":0,\"ageDays\":0},{\"views\":0,\"subs\":0,\"ageDays\":0}]}. Previous reply (fix it, keep the same topics):\n" + String(raw||"").slice(0,6000);
+      return callFn(repair).then(function(raw2){ return parseCandidates(raw2); });
+    }
+  });
+}
+
+function candidateChecklist(c){
+  return {
+    recognised: c.sliders.recognition >= 7,
+    thumbShort: !!c.thumbnailText && c.thumbnailText.split(/\s+/).length <= 4,
+    curiosityGap: !!c.hook,
+    mascot: true,
+    abPair: c.sequelTitles.length >= 2
+  };
+}
+
+/* Score + rank candidates. context: {savedTitles, loggedTitles, winnerTitles,
+   loserTitles, autocompletePhrases}. Provisional cap 79 always applied. */
+function rankCandidates(candidates, weights, context){
+  context = context || {};
+  var seenTitles = {};
+  (context.savedTitles||[]).concat(context.loggedTitles||[]).forEach(function(t){ seenTitles[titleKey(t)] = 1; });
+  var kept = [], dropped = [];
+  (candidates||[]).map(normalizeCandidate).forEach(function(c){
+    var key = titleKey(c.title);
+    if (!key || seenTitles[key]){ dropped.push({ title:c.title, reason:"already saved/logged or duplicate" }); return; }
+    for (var i=0;i<kept.length;i++){
+      if (jaccard(c.title, kept[i].title) > 0.82){ dropped.push({ title:c.title, reason:"near-duplicate of another candidate" }); return; }
+    }
+    seenTitles[key] = 1; kept.push(c);
+  });
+  var phrases = (context.autocompletePhrases||[]).map(function(p){ return String(p).toLowerCase(); });
+  var ranked = kept.map(function(c){
+    var input = {
+      title:c.title, pain:c.pain, identity:c.identity, thinker:c.thinker,
+      searchStem:c.searchStem,
+      autocomplete: phrases.filter(function(p){
+        return c.searchStem && (p.indexOf(c.searchStem.toLowerCase().split(" ").slice(0,3).join(" ")) !== -1 ||
+          c.searchStem.toLowerCase().indexOf(p.split(" ").slice(0,3).join(" ")) !== -1);
+      }),
+      competitors:c.estimatedEvidence, saturation:c.saturation,
+      whyNow:c.sequelToWinner ? "sequel" : "evergreen",
+      sequel:c.sequelTitles.length >= 1, needsCredentials:false,
+      sliders:c.sliders, checklist:candidateChecklist(c)
+    };
+    if (!input.autocomplete.length && phrases.length) input.autocomplete = [];
+    var res = scoreTopic(input, weights);
+    var adjustments = [], adj = 0;
+    var winnerHit = c.sequelToWinner || (context.winnerTitles||[]).some(function(w){
+      return jaccard(c.title, w) > 0.3 || (c.identity && titleKey(w).indexOf(titleKey(c.identity).split(" ")[0]) !== -1 && titleKey(c.identity).length > 3);
+    });
+    if (winnerHit){ adj += 4; adjustments.push({ label:"Sequel / same lane as a proven winner", points:4 }); }
+    if (input.autocomplete.length){ adj += 3; adjustments.push({ label:"Backed by live autocomplete phrase(s)", points:3 }); }
+    var loserSim = 0;
+    (context.loserTitles||[]).forEach(function(l){ loserSim = Math.max(loserSim, jaccard(c.title, l)); });
+    if (loserSim > 0.45){ adj -= 12; adjustments.push({ label:"Repeats a loser lane (" + Math.round(loserSim*100) + "% title overlap)", points:-12 }); }
+    var uncapped = Math.min(100, res.total + adj);
+    var provisional = Math.min(79, Math.max(0, uncapped));
+    return {
+      candidate:c, input:input, result:res, adjustments:adjustments,
+      rawScore:r1(uncapped), score:r1(provisional),
+      provisional:true, cappedAt79: uncapped > 79,
+      verdict: provisional >= 65 ? "Highest-probability candidate — verify evidence"
+             : provisional >= 50 ? "Possible — verify before recording" : "Weak — probably kill it"
+    };
+  });
+  ranked.sort(function(a,b){ return b.score - a.score || b.rawScore - a.rawScore; });
+  ranked.forEach(function(r,i){ r.rank = i+1; });
+  return { ranked:ranked, dropped:dropped };
+}
+
+function buildScanPrompt(channel, phrases, context){
+  channel = channel || CHANNEL_DATA; context = context || {};
+  return [
+    "You are a YouTube topic strategist for the channel below. Find the 12 topics with the HIGHEST probability of breakout views for THIS channel specifically. Not generic virality — this audience, these winners.",
+    "",
+    "CHANNEL DATA (real): " + JSON.stringify(channel),
+    "",
+    "WHAT WINS HERE: " + (channel.lanes || CHANNEL_DATA.lanes),
+    "WINNERS: " + JSON.stringify(channel.winners || []),
+    "LOSERS (never repeat these lanes/framing): " + JSON.stringify(channel.losers || []),
+    context.logSummary ? "LOGGED RESULTS SO FAR (predicted vs actual, learn from these): " + context.logSummary : "",
+    context.calibrateSummary ? "CALIBRATION WINNERS/LOSERS: " + context.calibrateSummary : "",
+    context.savedTitles && context.savedTitles.length ? "ALREADY SAVED — do not repeat: " + context.savedTitles.join(" | ") : "",
+    phrases && phrases.length ? "LIVE YOUTUBE AUTOCOMPLETE PHRASES (real search demand, use as stems where they fit): " + phrases.join(" | ") : "No live autocomplete available this scan — rely on winner lanes.",
+    "",
+    "RULES:",
+    "- Identity-script and dangerous-thinker lanes only. Familiar pain, sharper frame.",
+    "- Prefer sequels / same-lane follow-ups to proven winners (mark sequelToWinner true).",
+    "- BANNED phrasing (proven CTR death here): " + LOSER_PHRASES.join(", ") + ".",
+    "- Title: identity accusation or enemy named, stranger gets it in 2 seconds. Thumbnail text max 4 words, must ADD to the title not repeat it. Hook: first 5 seconds, paradox accusation, no greeting.",
+    "- estimatedEvidence: your honest ESTIMATE of 3 competitor videos that plausibly exist for this topic (views, channel subs, ageDays). These are estimates, will be labelled unverified and replaced by real numbers. Do not inflate: small-channel outliers (views >> subs) are the signal, not giant channels.",
+    "- sliders are your honest 0-10 judgement. saturation: few|some|flooded.",
+    "",
+    "Reply with ONLY a JSON array of exactly 12 objects, no markdown, no commentary. Each object exactly:",
+    "{\"title\":\"\",\"pain\":\"\",\"identity\":\"\",\"thinker\":\"\",\"searchStem\":\"\",\"thumbnailText\":\"\",\"hook\":\"\",\"whyNow\":\"\",\"whyBlowUp\":\"\",\"flopRisk\":\"\",\"sequelTitles\":[\"\",\"\"],\"sequelToWinner\":false,\"saturation\":\"some\",\"sliders\":{\"recognition\":8,\"emotion\":8,\"contrarian\":8,\"retention\":8,\"share\":7},\"estimatedEvidence\":[{\"views\":200000,\"subs\":30000,\"ageDays\":60},{\"views\":90000,\"subs\":12000,\"ageDays\":45},{\"views\":50000,\"subs\":8000,\"ageDays\":90}]}"
+  ].filter(Boolean).join("\n");
+}
+
+/* Offline engine: no key, no network — proven lanes + templates + scoring.
+   Still ranked, still provisional. Rotates by seed so rescans vary. */
+var OFFLINE_POOL = [
+  ["Why You Perform a Life You Hate","I act fine in public while privately hating the life I am performing","the normie script","Max Stirner — spooks","why do i feel like im performing my life","STOP PERFORMING",9,8,8,8,7,true],
+  ["The Mask You Can't Take Off","I don't know which version of me is real any more","the mask","","i dont know who i really am","NO HIDING PLACE",8,8,7,8,7,false],
+  ["You Owe Nothing to Anyone — The Guilt Edition","I feel guilty for every boundary I set","the debt script","Max Stirner","you owe nothing to anyone","YOU OWE NOTHING",9,9,8,7,9,true],
+  ["The Spook That Runs Your Family","I am living the life my family scripted, not mine","the family script","Max Stirner — spooks","living for your parents approval","NOT YOUR LIFE",8,9,8,8,8,true],
+  ["Why Approval Feels Like Oxygen","One disapproving look ruins my whole day","the approval script","","why do i care what people think","WHOSE LIFE IS IT",9,8,7,8,7,false],
+  ["Nietzsche Saw Your Feed Coming","I scroll for hours and feel emptier than when I started","the last man","Nietzsche","nietzsche last man","THE LAST MAN",8,7,9,8,7,true],
+  ["Your Personality Is a Performance","I rehearse conversations and replay them for hours","the performance script","Goffman","why do i rehearse conversations","IT'S A SCRIPT",8,7,8,8,8,false],
+  ["Why You Can't Stop Checking How You Look","I check mirrors and front cameras like they owe me an answer","the image script","Lacan — mirror stage","why am i obsessed with how i look","THE MIRROR LIES",8,8,7,7,6,false],
+  ["Stirner's Most Dangerous Idea, Applied to Your Job","I do work I hate because the script says a man provides","the career script","Max Stirner","max stirner explained","THE SPOOK IS YOU",8,8,9,8,8,true],
+  ["The Normie Script: School Edition","Everything I was praised for as a kid is making me miserable now","the normie script","","how to stop being a normie","INSTALLED, NOT CHOSEN",9,8,8,8,8,true],
+  ["Why Therapy-Speak Made You Lonelier","I label every feeling and feel less known than ever","the therapy script","","therapy culture","TOO HEALED TO LOVE",8,8,8,7,7,true],
+  ["Your AI Companion Never Says No","I prefer the machine that agrees with me to people who don't","the comfort script","","ai companion","ALWAYS SAYS YES",8,8,7,8,7,true],
+  ["Foucault: Who Is Watching You Now?","I behave even when nobody is there","the surveillance script","Foucault","foucault discipline explained","THE WATCHER IS YOU",7,7,9,8,6,false],
+  ["The Debt You Never Signed","I am paying back sacrifices I never asked anyone to make","the debt script","","you owe nothing to anyone","DEBT BREEDS HATE",8,9,8,8,8,true],
+  ["Why Being Liked Feels Like a Job","I manage everyone's impression of me and resent all of them","the approval script","","why do i care what people think","STOP PERFORMING",9,8,7,8,7,false],
+  ["The Script Behind Your Shame","I feel defective for wanting a different life","the shame script","Nietzsche","nietzsche on truth","WHO INSTALLED THIS",8,9,8,8,7,true],
+  ["Normies Aren't People. They're a Script.","I catch myself performing the exact life I mock","the normie script","Max Stirner — spooks","how to stop being a normie","THE SCRIPT IS YOU",9,8,9,8,9,true],
+  ["Why You Rehearse Being Yourself","I practise casual lines so I seem natural","the performance script","","why do i feel fake around people","REHEARSED, NOT REAL",8,7,8,7,7,false]
+];
+function offlineCandidates(channel, phrases, seed){
+  var n = OFFLINE_POOL.length, start = Math.abs(parseInt(seed,10)||0) % n, out = [];
+  for (var i=0;i<12;i++){
+    var p = OFFLINE_POOL[(start+i)%n];
+    var stem = p[4];
+    var phraseHit = (phrases||[]).filter(function(ph){ return ph.toLowerCase().indexOf(stem.split(" ").slice(0,3).join(" ")) !== -1; })[0];
+    out.push(normalizeCandidate({
+      title:p[0], pain:p[1], identity:p[2], thinker:p[3], searchStem:phraseHit || stem,
+      thumbnailText:p[5],
+      hook:"You don't have a personality problem. You have " + p[2] + " — and it was installed before you could speak.",
+      whyNow:p[11] ? "Sequel lane to a proven winner" : "Evergreen identity pain",
+      whyBlowUp:"Same lane as the channel's proven winners: identity enemy named, recognition in 2 seconds.",
+      flopRisk:"Offline estimate — no live demand check. Verify competitor numbers before recording.",
+      sequelTitles:[p[0] + " — Part 2", "The " + p[2].replace(/^the /,"") + ", dismantled"],
+      sequelToWinner:!!p[11], saturation:"some",
+      sliders:{ recognition:p[6], emotion:p[7], contrarian:p[8], retention:p[9], share:p[10] },
+      estimatedEvidence:[
+        { views:220000, subs:35000, ageDays:60 },
+        { views:110000, subs:14000, ageDays:50 },
+        { views:60000, subs:9000, ageDays:80 }
+      ]
+    }));
+  }
+  return out;
+}
+
+/* ---------- Verify-with-Bob packet (pure, testable) ---------- */
+function buildVerifyPacket(c, ranked, channel){
+  c = normalizeCandidate(c); channel = channel || CHANNEL_DATA;
+  var score = ranked && ranked.score != null ? ranked.score : "?";
+  var subs = "";
+  if (ranked && ranked.result && ranked.result.subscores){
+    subs = Object.keys(ranked.result.subscores).map(function(k){
+      var s = ranked.result.subscores[k]; return k + " " + s.points + "/" + s.max;
+    }).join(" · ");
+  }
+  var ev = c.estimatedEvidence.map(function(e,i){
+    return "  " + (i+1) + ". UNVERIFIED ESTIMATE — " + fmt(e.views) + " views / " + fmt(e.subs) + " subs / " + e.ageDays + " days old";
+  }).join("\n");
+  var stem = c.searchStem || c.title;
+  return [
+    "PURPLE COW — VERIFY THIS TOPIC",
+    "Bob: verify real competitor views/subs/age on YouTube, replace the estimates below, rescore it, and tell me ship or kill. Do not trust the provisional score until real numbers replace the estimates.",
+    "",
+    "Channel: " + (channel.handle||"@ezraphilosophy") + " · " + fmt(channel.subs||2290) + " subs · winners are identity-script + dangerous-thinker videos · generic self-help CTR 0.0–2.3%",
+    "Title: " + c.title,
+    "Thumbnail: " + c.thumbnailText,
+    "Hook: " + c.hook,
+    "Pain: " + c.pain,
+    "Identity/enemy: " + c.identity + (c.thinker ? " · Thinker: " + c.thinker : ""),
+    "Why now: " + c.whyNow,
+    "Why it could blow up: " + c.whyBlowUp,
+    "Top flop risk: " + c.flopRisk,
+    "Sequels: " + c.sequelTitles.join(" | "),
+    "",
+    "Provisional score: " + score + "/100 (PROVISIONAL — capped at 79, evidence UNVERIFIED)",
+    subs ? "Sub-scores: " + subs : "",
+    "Estimated competitor evidence (UNVERIFIED — replace all three):",
+    ev,
+    "",
+    "Search stems to check:",
+    "  - " + stem,
+    "  - " + c.title,
+    "YouTube search: https://www.youtube.com/results?search_query=" + encodeURIComponent(stem),
+    "YouTube search (title): https://www.youtube.com/results?search_query=" + encodeURIComponent(c.title),
+    "",
+    "Reply format: real competitor rows (title/views/subs/age) ×3, rescored total, SHIP or KILL, and the one packaging change you'd make."
+  ].filter(function(l){ return l !== ""; }).join("\n");
+}
+function buildVerifyPrompt(c, ranked, channel){
+  return "You are verifying a YouTube topic for a small philosophy/psychology channel. Check demand for the topic below: search your knowledge for competitor videos in this lane, estimate their views/subscribers/age honestly, judge saturation, and return: (1) 3 competitor rows with numbers, (2) a rescored total out of 100 (demand 25, outlier proof 20, identity recognition 15, packaging 15, retention 10, novelty 10, share/sequel 5, minus penalties), (3) SHIP or KILL, (4) one packaging improvement. Flag every number you are unsure of as an estimate — do not invent precision.\n\n" + buildVerifyPacket(c, ranked, channel);
+}
+
 var PC = { scoreTopic:scoreTopic, competitorCalc:competitorCalc, logVerdict:logVerdict,
            voidGate:voidGate, verdictFor:verdictFor, findLoserPhrases:findLoserPhrases,
-           DEFAULT_WEIGHTS:DEFAULT_WEIGHTS, LOSER_PHRASES:LOSER_PHRASES };
+           DEFAULT_WEIGHTS:DEFAULT_WEIGHTS, LOSER_PHRASES:LOSER_PHRASES,
+           CHANNEL_DATA:CHANNEL_DATA, titleKey:titleKey, jaccard:jaccard,
+           normalizeCandidate:normalizeCandidate, parseCandidates:parseCandidates,
+           candidatesFromAI:candidatesFromAI, candidateChecklist:candidateChecklist,
+           rankCandidates:rankCandidates, buildScanPrompt:buildScanPrompt,
+           offlineCandidates:offlineCandidates, buildVerifyPacket:buildVerifyPacket,
+           buildVerifyPrompt:buildVerifyPrompt };
 if (typeof window !== "undefined") window.PC = PC;
 if (typeof module !== "undefined" && module.exports) module.exports = PC;
 </script>
@@ -718,36 +1106,55 @@ function blankDraft(){
 }
 function seedLogs(){
   return [
-    { id:uid()+"a", title:"AI Companions video", predicted:"", date:"", checkpoint:"14d",
-      impressions:"", ctr:5.0, views:1600, avd:"", retention:"", traffic:"",
-      notes:"Seeded from known results: ~1.6K views in days at 5.0% CTR. Fill impressions + retention from Studio." },
+    { id:uid()+"a", title:"AI Companions Reveal Something Disturbing About Human Nature", predicted:"", date:"", checkpoint:"14d",
+      impressions:"", ctr:5.0, views:1634, avd:"", retention:"", traffic:"",
+      notes:"Real: ~1,634 views at 5.0% CTR. Protected winner — do not churn its packaging." },
+    { id:uid()+"e", title:"How to Stop Being a Normie", predicted:"", date:"", checkpoint:"14d",
+      impressions:"", ctr:4.7, views:39504, avd:"", retention:"", traffic:"",
+      notes:"Real winner #1: 39,504 views, 4.7% CTR. Identity-script lane." },
+    { id:uid()+"f", title:"Max Stirner Explained", predicted:"", date:"", checkpoint:"14d",
+      impressions:"", ctr:6.2, views:19820, avd:"", retention:"", traffic:"",
+      notes:"Real winner: 19,820 views, 6.2% CTR. Dangerous-thinker lane." },
+    { id:uid()+"g", title:"You Owe Nothing to Anyone", predicted:"", date:"", checkpoint:"14d",
+      impressions:"", ctr:6.3, views:18138, avd:"", retention:"", traffic:"",
+      notes:"Real winner: 18,138 views, 6.3% CTR. Debt-script lane." },
+    { id:uid()+"h", title:"Nietzsche on Truth", predicted:"", date:"", checkpoint:"14d",
+      impressions:"", ctr:9.6, views:12556, avd:"", retention:"", traffic:"",
+      notes:"Real winner: 12,556 views, 9.6% CTR — best CTR on the channel." },
+    { id:uid()+"i", title:"Therapy Culture Is Making You Impossible to Love", predicted:"", date:"", checkpoint:"14d",
+      impressions:"", ctr:"", views:512, avd:"", retention:"", traffic:"",
+      notes:"Real: ~512 views. Diagnosis/label critique lane works." },
     { id:uid()+"b", title:"The fear of being understood", predicted:"", date:"", checkpoint:"48h",
-      impressions:43, ctr:0.0, views:"", avd:"", retention:"", traffic:"",
+      impressions:43, ctr:0.0, views:"", avd:"1:40", retention:"", traffic:"",
       notes:"Seeded baseline: 43 impressions, 0.0% CTR. Under 200 impressions — not measurable, do not churn on this alone." },
     { id:uid()+"c", title:"Google Maps video (30 Dec)", predicted:"", date:"", checkpoint:"48h",
-      impressions:339, ctr:0.9, views:"", avd:"", retention:"", traffic:"",
+      impressions:339, ctr:0.9, views:"", avd:"2:18", retention:"", traffic:"",
       notes:"Seeded baseline: 339 impressions, 0.9% CTR, 2:18 AVD. Fill retention % to split packaging vs retention." },
     { id:uid()+"d", title:"Why You Hate the Person Who Saved You", predicted:"", date:"", checkpoint:"48h",
-      impressions:111, ctr:0.9, views:"", avd:"", retention:"", traffic:"",
+      impressions:111, ctr:0.9, views:"", avd:"0:59", retention:"", traffic:"",
       notes:"Seeded baseline: 111 impressions, 0.9% CTR. Under 200 — wait for more distribution before judging." }
   ];
 }
 function seedCalibrate(){
   function e(o){ o.id = uid() + Math.random().toString(36).slice(2,5); return o; }
   return [
-    e({ title:"How to Stop Being a Normie", kind:"winner", views:39504, ctr:"", identity:"the normie script",
+    e({ title:"How to Stop Being a Normie", kind:"winner", views:39504, ctr:4.7, identity:"the normie script",
         saturation:"few", sequel:true, pack:5, autocomplete:"how to stop being a normie",
         evidence:{ views:300000, subs:40000, ageDays:60 },
         sliders:{ recognition:10, emotion:9, contrarian:9, retention:8, share:9 } }),
-    e({ title:"Max Stirner Explained", kind:"winner", views:19820, ctr:"", identity:"the dangerous thinker",
+    e({ title:"Max Stirner Explained", kind:"winner", views:19820, ctr:6.2, identity:"the dangerous thinker",
         saturation:"few", sequel:true, pack:4, autocomplete:"max stirner explained",
         evidence:{ views:180000, subs:25000, ageDays:90 },
         sliders:{ recognition:8, emotion:7, contrarian:9, retention:8, share:7 } }),
-    e({ title:"You Owe Nothing to Anyone", kind:"winner", views:18138, ctr:"", identity:"the debt script",
+    e({ title:"You Owe Nothing to Anyone", kind:"winner", views:18138, ctr:6.3, identity:"the debt script",
         saturation:"few", sequel:true, pack:4, autocomplete:"you owe nothing to anyone",
         evidence:{ views:220000, subs:60000, ageDays:120 },
         sliders:{ recognition:9, emotion:9, contrarian:8, retention:7, share:9 } }),
-    e({ title:"AI Companions video", kind:"winner", views:1600, ctr:5.0, identity:"the AI companion script",
+    e({ title:"Nietzsche on Truth", kind:"winner", views:12556, ctr:9.6, identity:"the dangerous thinker",
+        saturation:"few", sequel:true, pack:5, autocomplete:"nietzsche on truth",
+        evidence:{ views:250000, subs:30000, ageDays:90 },
+        sliders:{ recognition:8, emotion:8, contrarian:9, retention:8, share:8 } }),
+    e({ title:"AI Companions Reveal Something Disturbing About Human Nature", kind:"winner", views:1634, ctr:5.0, identity:"the AI companion script",
         saturation:"some", sequel:true, pack:4, autocomplete:"ai companion",
         evidence:{ views:900000, subs:200000, ageDays:30 },
         sliders:{ recognition:8, emotion:8, contrarian:7, retention:7, share:6 } }),
@@ -775,7 +1182,12 @@ function defaultState(){
     checklist:{ recognised:true, thumbShort:true, curiosityGap:true, mascot:true, abPair:false },
     selection:{ title:"", thumb:"", hook:"" },
     savedTopics:[], logs:seedLogs(), calibrate:seedCalibrate(),
-    weights:Object.assign({}, PC.DEFAULT_WEIGHTS)
+    weights:Object.assign({}, PC.DEFAULT_WEIGHTS),
+    seedVersion:2,
+    ai:{ provider:"gemini", apiKey:"", geminiModel:"gemini-2.0-flash",
+         orModel:"deepseek/deepseek-chat-v3-0324:free", orCustom:"" },
+    channel:JSON.parse(JSON.stringify(PC.CHANNEL_DATA)),
+    scanHistory:[], verify:{}
   };
 }
 var state = defaultState();
@@ -789,6 +1201,22 @@ try {
 function persist(){
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(err){}
 }
+/* v7 migration: keep user data, add new fields, merge real-video seeds once. */
+(function migrateV7(){
+  var fresh = defaultState();
+  if (!state.ai) state.ai = fresh.ai;
+  if (!state.channel) state.channel = fresh.channel;
+  if (!state.scanHistory) state.scanHistory = [];
+  if (!state.verify) state.verify = {};
+  if ((state.seedVersion || 1) < 2){
+    var logTitles = {}; state.logs.forEach(function(e){ logTitles[PC.titleKey(e.title)] = 1; });
+    fresh.logs.forEach(function(e){ if (!logTitles[PC.titleKey(e.title)]) state.logs.push(e); });
+    var calTitles = {}; state.calibrate.forEach(function(e){ calTitles[PC.titleKey(e.title)] = 1; });
+    fresh.calibrate.forEach(function(e){ if (!calTitles[PC.titleKey(e.title)]) state.calibrate.push(e); });
+    state.seedVersion = 2;
+  }
+  persist();
+})();
 
 /* ---------- build static controls ---------- */
 function sliderHTML(prefix, s, val){
@@ -1034,6 +1462,8 @@ function renderSaved(){
     return '<div class="list-item"><div class="t">' + esc(t.draft.title || "(untitled)") + '</div>' +
       '<div class="m"><span class="chip">' + Math.round(t.score) + '/100</span>' + esc(t.verdict) +
       (t.selection && t.selection.thumb ? ' · thumb “' + esc(t.selection.thumb) + '”' : "") +
+      ' <span class="badge ' + (t.verifyStatus==="verified" ? "good" : t.verifyStatus==="sent-to-bob" ? "" : "warn") + '">' +
+      esc((t.verifyStatus||"unverified").replace(/-/g," ").toUpperCase()) + "</span>" +
       ' · saved ' + esc(t.savedAt) + '</div>' +
       '<div class="row"><button type="button" class="small" data-load-topic="' + t.id + '">Load</button>' +
       '<button type="button" class="small danger" data-delete-topic="' + t.id + '">Delete</button></div></div>';
@@ -1043,10 +1473,18 @@ function saveTopic(){
   var res = updateScore();
   var draft = collectDraft();
   if (!draft.title.trim()){ $("saveMsg").textContent = "Give it a working title first — an untitled topic can't be tracked."; return; }
+  var realRows = draft.competitors.filter(function(c){
+    return parseFloat(c.views) > 0 && parseFloat(c.ageDays) > 0 &&
+      String(c.title||"").toUpperCase().indexOf("ESTIMATE") === -1 &&
+      String(c.title||"").toUpperCase().indexOf("DEMO") === -1;
+  }).length;
+  var verifyStatus = realRows >= 1 ? "verified"
+    : ((state.verify||{})[PC.titleKey(draft.title)]||{}).status || "unverified";
+  if (verifyStatus === "verified" && typeof markVerify === "function") markVerify(draft.title, "verified");
   var record = {
     id: loadedTopicId || uid(), draft:draft, checklist:collectChecklist(),
     selection:Object.assign({}, state.selection),
-    score:res.total, verdict:res.verdict,
+    score:res.total, verdict:res.verdict, verifyStatus:verifyStatus,
     savedAt:new Date().toISOString().slice(0,10)
   };
   var i = state.savedTopics.findIndex(function(t){ return t.id === record.id; });
@@ -1292,6 +1730,7 @@ function showTab(name){
     renderLogs();
   }
   if (name === "calibrate") renderCalibrate();
+  if (name === "scan"){ renderScanHistory(); updateScanMode(); }
   window.scrollTo({ top:0 });
 }
 document.querySelectorAll("nav.tabs button").forEach(function(b){
@@ -1415,7 +1854,9 @@ $("btnDeleteCal").addEventListener("click", function(){
 /* ---------- export / import / reset ---------- */
 $("btnExport").addEventListener("click", function(){
   updateScore();
-  var blob = new Blob([JSON.stringify(state, null, 2)], { type:"application/json" });
+  var exportState = JSON.parse(JSON.stringify(state));
+  if (exportState.ai) exportState.ai.apiKey = ""; /* key never leaves this device */
+  var blob = new Blob([JSON.stringify(exportState, null, 2)], { type:"application/json" });
   var a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = "purple-cow-data.json";
@@ -1430,7 +1871,9 @@ $("importFile").addEventListener("change", function(ev){
     try {
       var parsed = JSON.parse(String(reader.result));
       if (!parsed || !parsed.draft) throw new Error("not a Purple Cow export");
+      var keepKey = state.ai && state.ai.apiKey;
       state = Object.assign(defaultState(), parsed);
+      if (keepKey && state.ai && !state.ai.apiKey) state.ai.apiKey = keepKey;
       loadedTopicId = null; generated = null;
       persist(); initFromState();
       $("saveMsg").textContent = "Imported. Topics, logs, calibration and weights restored.";
@@ -1449,10 +1892,475 @@ $("btnReset").addEventListener("click", function(){
     setTimeout(function(){ resetArmed = false; $("btnReset").textContent = "Reset to demo"; }, 4000);
     return;
   }
-  state = defaultState(); loadedTopicId = null; generated = null; editingLogId = null;
+  var keepAi = state.ai;
+  state = defaultState(); if (keepAi) state.ai = keepAi;
+  loadedTopicId = null; generated = null; editingLogId = null;
   persist(); initFromState();
   $("btnReset").textContent = "Reset to demo"; resetArmed = false;
   $("saveMsg").textContent = "Reset to demo data. Export first next time if you want a backup.";
+});
+
+
+/* ================= v7 SCAN + VERIFY UI ================= */
+var scanRanked = [], scanPhrasesFound = [], scanning = false;
+
+function channelFromUI(){
+  function lines(id, kind){
+    return $(id).value.split("\n").map(function(l){ return l.trim(); }).filter(Boolean).map(function(l){
+      var p = l.split("|").map(function(x){ return x.trim(); });
+      if (kind === "winner") return { title:p[0]||"", views:parseFloat(p[1])||"", ctr:parseFloat(p[2])||"" };
+      return { title:p[0]||"", impressions:parseFloat(p[1])||"", ctr:p[2]||"", note:p[3]||"" };
+    });
+  }
+  return {
+    handle:$("chHandle").value, subs:parseFloat($("chSubs").value)||0,
+    videos:parseFloat($("chVideos").value)||0, lifetimeViews:parseFloat($("chLifetime").value)||0,
+    views28:parseFloat($("chViews28").value)||0, ctr28:parseFloat($("chCtr28").value)||0,
+    avd28:$("chAvd28").value, audience:$("chAudience").value, lanes:$("chLanes").value,
+    winners:lines("chWinners","winner"), losers:lines("chLosers","loser")
+  };
+}
+function fillChannelUI(ch){
+  ch = ch || PC.CHANNEL_DATA;
+  $("chHandle").value = ch.handle||""; $("chSubs").value = ch.subs||"";
+  $("chVideos").value = ch.videos||""; $("chLifetime").value = ch.lifetimeViews||"";
+  $("chViews28").value = ch.views28||""; $("chCtr28").value = ch.ctr28||"";
+  $("chAvd28").value = ch.avd28||""; $("chAudience").value = ch.audience||"";
+  $("chLanes").value = ch.lanes||"";
+  $("chWinners").value = (ch.winners||[]).map(function(w){ return w.title+" | "+(w.views||"")+" | "+(w.ctr||""); }).join("\n");
+  $("chLosers").value = (ch.losers||[]).map(function(w){ return w.title+" | "+(w.impressions||"")+" | "+(w.ctr||"")+(w.note?" | "+w.note:""); }).join("\n");
+}
+function fillAiUI(){
+  var ai = state.ai || {};
+  $("aiProvider").value = ai.provider || "gemini";
+  $("aiKey").value = ai.apiKey || "";
+  $("aiGeminiModel").value = ai.geminiModel || "gemini-2.0-flash";
+  $("aiOrModel").value = ai.orModel || "deepseek/deepseek-chat-v3-0324:free";
+  $("aiOrCustom").value = ai.orCustom || "";
+  syncAiPanels(); updateScanMode();
+}
+function readAiUI(){
+  state.ai = {
+    provider:$("aiProvider").value, apiKey:$("aiKey").value.trim(),
+    geminiModel:$("aiGeminiModel").value, orModel:$("aiOrModel").value,
+    orCustom:$("aiOrCustom").value.trim()
+  };
+  persist(); syncAiPanels(); updateScanMode();
+}
+function syncAiPanels(){
+  var p = $("aiProvider").value;
+  $("geminiModels").classList.toggle("hidden", p !== "gemini");
+  $("openrouterModels").classList.toggle("hidden", p !== "openrouter");
+}
+function updateScanMode(){
+  var ai = state.ai || {};
+  var el = $("scanMode"); if (!el) return;
+  if (ai.provider === "offline" || !ai.apiKey)
+    el.innerHTML = "<b>Offline mode</b> — built-in engine, no key needed. Paste a free Gemini/OpenRouter key in settings below for AI-generated candidates.";
+  else
+    el.innerHTML = "<b>AI mode:</b> " + esc(ai.provider) + " · " + esc(ai.provider==="gemini" ? ai.geminiModel : (ai.orCustom||ai.orModel)) + " · key stays on this device.";
+}
+function scanContext(){
+  var ch = channelFromUI();
+  var logSummary = state.logs.map(function(e){
+    return e.title + " (predicted " + (e.predicted||"?") + ", views " + (e.views||"?") +
+      ", CTR " + (e.ctr===""||e.ctr==null?"?":e.ctr+"%") + ", " + PC.logVerdict(e).kind + ")";
+  }).join("; ");
+  var calSummary = state.calibrate.map(function(e){
+    return e.kind.toUpperCase() + ": " + e.title + " (" + (e.views||"?") + " views, CTR " + (e.ctr===""||e.ctr==null?"?":e.ctr+"%") + ")";
+  }).join("; ");
+  return {
+    channel:ch, logSummary:logSummary, calibrateSummary:calSummary,
+    savedTitles:state.savedTopics.map(function(t){ return t.draft.title; }),
+    loggedTitles:state.logs.map(function(e){ return e.title; }),
+    winnerTitles:(ch.winners||[]).map(function(w){ return w.title; })
+      .concat(state.calibrate.filter(function(e){return e.kind==="winner";}).map(function(e){return e.title;})),
+    loserTitles:(ch.losers||[]).map(function(w){ return w.title; })
+      .concat(state.calibrate.filter(function(e){return e.kind==="loser";}).map(function(e){return e.title;})),
+    autocompletePhrases:scanPhrasesFound
+  };
+}
+function setStep(name, cls){
+  document.querySelectorAll("#scanSteps li").forEach(function(li){
+    if (li.getAttribute("data-step") === name) li.className = cls;
+  });
+}
+function resetSteps(){
+  document.querySelectorAll("#scanSteps li").forEach(function(li){ li.className = ""; });
+}
+function scanStatus(html, warn){
+  $("scanStatus").innerHTML = html ? '<div class="note' + (warn?" warnbox":"") + '">' + html + "</div>" : "";
+}
+
+/* YouTube autocomplete via JSONP — free, best-effort, graceful fallback. */
+function autocompleteOnce(stem){
+  return new Promise(function(resolve){
+    var done = false, cb = "pcac" + Math.random().toString(36).slice(2,9);
+    var script = document.createElement("script");
+    function finish(phrases){
+      if (done) return; done = true;
+      try { delete window[cb]; } catch(e){ window[cb] = undefined; }
+      if (script.parentNode) script.parentNode.removeChild(script);
+      resolve(phrases || []);
+    }
+    window[cb] = function(data){
+      var out = [];
+      try {
+        var list = (data && data[1]) || [];
+        list.forEach(function(item){
+          if (typeof item === "string") out.push(item);
+          else if (Array.isArray(item) && typeof item[0] === "string") out.push(item[0]);
+        });
+      } catch(e){}
+      finish(out);
+    };
+    script.onerror = function(){ finish([]); };
+    script.src = "https://suggestqueries-clients6.youtube.com/complete/search?client=youtube&ds=yt&q=" +
+      encodeURIComponent(stem) + "&callback=" + cb;
+    document.head.appendChild(script);
+    setTimeout(function(){ finish([]); }, 3500);
+  });
+}
+function fetchAutocomplete(){
+  var stems = ["how to stop being a normie","why do i feel fake","max stirner","you owe nothing",
+    "why do i perform","ai companion","therapy culture","nietzsche truth"];
+  return Promise.all(stems.map(autocompleteOnce)).then(function(all){
+    var seen = {}, out = [];
+    all.forEach(function(list){ list.forEach(function(p){
+      var k = p.toLowerCase();
+      if (!seen[k] && out.length < 40){ seen[k]=1; out.push(p); }
+    }); });
+    return out;
+  }).catch(function(){ return []; });
+}
+
+function aiErrorMessage(status, provider){
+  if (status === 400 || status === 401 || status === 403)
+    return "AI rejected the key (" + status + "). Check the key is a free " + provider + " key, pasted whole, no spaces. Offline mode still works — clear the key or pick Offline.";
+  if (status === 429)
+    return "Free-tier rate limit hit (429). Wait a bit, pick a different free model, or scan offline. This is the free tier doing free-tier things.";
+  if (status === 404)
+    return "That model doesn't exist any more (404) — free models rotate. Pick another from the dropdown or paste a current one.";
+  return "AI call failed (" + status + "). Try again, switch model, or scan offline.";
+}
+function callAI(prompt){
+  var ai = state.ai || {};
+  if (ai.provider === "gemini"){
+    var model = ai.geminiModel || "gemini-2.0-flash";
+    return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json", "x-goog-api-key":ai.apiKey },
+      body:JSON.stringify({
+        contents:[{ parts:[{ text:prompt }] }],
+        generationConfig:{ temperature:0.9, maxOutputTokens:8192 }
+      })
+    }).then(function(r){
+      if (!r.ok) throw new Error(aiErrorMessage(r.status, "Gemini"));
+      return r.json();
+    }).then(function(j){
+      var parts = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts;
+      var text = (parts||[]).map(function(p){ return p.text||""; }).join("");
+      if (!text) throw new Error("Gemini returned an empty reply. Try again or switch model.");
+      return text;
+    });
+  }
+  var orModel = ai.orCustom || ai.orModel || "deepseek/deepseek-chat-v3-0324:free";
+  return fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + ai.apiKey,
+      "HTTP-Referer":location.href, "X-Title":"Purple Cow" },
+    body:JSON.stringify({ model:orModel, temperature:0.9,
+      messages:[{ role:"user", content:prompt }] })
+  }).then(function(r){
+    if (!r.ok) throw new Error(aiErrorMessage(r.status, "OpenRouter"));
+    return r.json();
+  }).then(function(j){
+    var text = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+    if (!text) throw new Error("OpenRouter returned an empty reply. Free models do that — try another.");
+    return text;
+  });
+}
+
+function runScan(){
+  if (scanning) return;
+  scanning = true;
+  readAiUI();
+  state.channel = channelFromUI(); persist();
+  resetSteps(); scanStatus("");
+  $("scanResults").innerHTML = ""; $("scanPhrases").innerHTML = "";
+  $("btnScan").disabled = true; $("btnScan").textContent = "SCANNING…";
+  setStep("channel","doing");
+  var ctx = scanContext();
+  setStep("channel","done"); setStep("demand","doing");
+  fetchAutocomplete().then(function(phrases){
+    scanPhrasesFound = phrases;
+    ctx.autocompletePhrases = phrases;
+    setStep("demand","done"); setStep("generate","doing");
+    $("scanPhrases").innerHTML = phrases.length
+      ? '<div class="note"><b>Live search phrases found (' + phrases.length + '):</b> ' +
+        phrases.slice(0,14).map(esc).join(" · ") + (phrases.length>14?" …":"") + "</div>"
+      : '<div class="note warnbox">Autocomplete unreachable (blocked/offline) — scanning without live phrases. Demand labels stay honest: unverified.</div>';
+    var ai = state.ai || {};
+    var useAI = ai.provider !== "offline" && !!ai.apiKey;
+    var genPromise;
+    if (useAI){
+      var prompt = PC.buildScanPrompt(ctx.channel, phrases, ctx);
+      genPromise = PC.candidatesFromAI(callAI, prompt).then(function(cands){
+        return { candidates:cands, provider:ai.provider + " · " + (ai.provider==="gemini"?ai.geminiModel:(ai.orCustom||ai.orModel)) };
+      }).catch(function(err){
+        scanStatus("<b>AI scan failed:</b> " + esc(err.message) + "<br>Falling back to the offline engine so you still get ranked topics.", true);
+        return { candidates:PC.offlineCandidates(ctx.channel, phrases, Date.now()), provider:"offline (AI fallback)" };
+      });
+    } else {
+      genPromise = Promise.resolve({
+        candidates:PC.offlineCandidates(ctx.channel, phrases, Date.now()),
+        provider:"offline engine (no key)"
+      });
+    }
+    return genPromise;
+  }).then(function(gen){
+    setStep("generate","done"); setStep("score","doing");
+    var out = PC.rankCandidates(gen.candidates, state.weights, ctx);
+    scanRanked = out.ranked;
+    setStep("score","done");
+    state.scanHistory = state.scanHistory || [];
+    state.scanHistory.unshift({
+      date:new Date().toISOString().slice(0,16).replace("T"," "),
+      provider:gen.provider,
+      topScore:scanRanked.length ? scanRanked[0].score : 0,
+      topTitle:scanRanked.length ? scanRanked[0].candidate.title : "",
+      count:scanRanked.length, sends:[]
+    });
+    state.scanHistory = state.scanHistory.slice(0,20);
+    persist(); renderScanResults(out.dropped); renderScanHistory();
+    scanStatus("<b>Scan done — " + scanRanked.length + " highest-probability candidates</b> via " + esc(gen.provider) +
+      ". Every score is <b>PROVISIONAL (cap 79)</b> until real competitor numbers replace the estimates. Top pick first. Verify before you record." +
+      (out.dropped.length ? "<br>Deduped out: " + out.dropped.map(function(d){ return esc(d.title); }).join(" · ") : ""));
+  }).catch(function(err){
+    scanStatus("<b>Scan broke:</b> " + esc(err && err.message || err) + " — try again; offline mode needs nothing.", true);
+  }).then(function(){
+    scanning = false;
+    $("btnScan").disabled = false; $("btnScan").textContent = "SCAN FOR MILLION-VIEW TOPICS";
+  });
+}
+
+function verifyBadge(title){
+  var v = (state.verify || {})[PC.titleKey(title)];
+  if (!v) return '<span class="badge warn">UNVERIFIED</span>';
+  if (v.status === "verified") return '<span class="badge good">VERIFIED — real evidence</span>';
+  if (v.status === "sent-to-bob") return '<span class="badge">SENT TO BOB ' + esc(v.at||"") + "</span>";
+  return '<span class="badge warn">UNVERIFIED</span>';
+}
+function markVerify(title, status){
+  state.verify = state.verify || {};
+  state.verify[PC.titleKey(title)] = { status:status, at:new Date().toISOString().slice(0,16).replace("T"," ") };
+  if (status === "sent-to-bob" && state.scanHistory && state.scanHistory[0]){
+    state.scanHistory[0].sends = state.scanHistory[0].sends || [];
+    state.scanHistory[0].sends.push({ title:title, at:state.verify[PC.titleKey(title)].at });
+  }
+  persist(); renderScanHistory();
+}
+function miniBars(res){
+  var labels = { demand:"Demand", outlier:"Outlier", identity:"Identity", packaging:"Packaging",
+    retention:"Retention", novelty:"Novelty", share:"Share" };
+  return Object.keys(labels).map(function(k){
+    var s = res.subscores[k];
+    return '<div class="minibar"><span>' + labels[k] + '</span><div class="bar"><i style="width:' +
+      Math.round(s.frac*100) + '%"></i></div><b>' + s.points + "/" + s.max + "</b></div>";
+  }).join("");
+}
+function renderScanResults(dropped){
+  if (!scanRanked.length){
+    $("scanResults").innerHTML = '<div class="card"><h2>No candidates survived</h2><p class="sub">Everything deduped against saved/logged topics. Log or delete some, then rescan.</p></div>';
+    return;
+  }
+  $("scanResults").innerHTML = scanRanked.map(function(r,i){
+    var c = r.candidate;
+    var stem = c.searchStem || c.title;
+    return '<div class="card cand' + (i===0?" top-pick":"") + '">' +
+      '<div class="row" style="justify-content:space-between">' +
+      '<span class="chip">#' + r.rank + (i===0?" · TOP PICK":"") + '</span>' + verifyBadge(c.title) + "</div>" +
+      '<div class="score-hero" style="margin-top:8px"><div class="big-score" style="font-size:52px">' +
+      Math.round(r.score) + "<small>/100</small></div>" +
+      '<div><div class="verdict" style="font-size:17px">' + esc(r.verdict) + "</div>" +
+      '<span class="badge warn">PROVISIONAL — verify evidence</span>' +
+      (r.cappedAt79 ? ' <span class="badge cap">CAPPED AT 79</span>' : "") +
+      '<p class="sub" style="margin:6px 0 0">Raw ' + r.rawScore + " before the provisional cap" +
+      (r.adjustments.length ? " · " + r.adjustments.map(function(a){ return esc(a.label) + " (" + (a.points>0?"+":"") + a.points + ")"; }).join(" · ") : "") +
+      "</p></div></div>" +
+      '<h3 style="margin:10px 0 2px">' + esc(c.title) + "</h3>" +
+      '<p class="sub" style="margin:0">Thumbnail: <b>' + esc(c.thumbnailText) + "</b> · Enemy: " + esc(c.identity) +
+      (c.thinker ? " · " + esc(c.thinker) : "") + " · Saturation: " + esc(c.saturation) + "</p>" +
+      '<p style="margin:8px 0"><b>Hook:</b> “' + esc(c.hook) + "”</p>" +
+      (c.whyBlowUp ? '<p style="margin:6px 0"><b>Why it could blow up:</b> ' + esc(c.whyBlowUp) + "</p>" : "") +
+      '<p style="margin:6px 0"><b>Top flop risk:</b> ' + esc(c.flopRisk || r.result.flopReasons[0] || "") + "</p>" +
+      (c.whyNow ? '<p class="sub">Why now: ' + esc(c.whyNow) + "</p>" : "") +
+      '<div class="minibars">' + miniBars(r.result) + "</div>" +
+      '<p class="sub">Estimated evidence (UNVERIFIED): ' + c.estimatedEvidence.map(function(e){
+        return Number(e.views).toLocaleString("en-GB") + " views / " + Number(e.subs).toLocaleString("en-GB") + " subs / " + e.ageDays + "d";
+      }).join(" · ") + "</p>" +
+      '<div class="row">' +
+      '<button type="button" class="primary small" data-scan="bob" data-i="' + i + '">Send to Bob in chat</button>' +
+      '<a class="btn small" target="_blank" rel="noopener" href="' + ytURL(stem) + '">Verify on YouTube ↗</a>' +
+      '<button type="button" class="small" data-scan="load" data-i="' + i + '">Load into SCORE</button>' +
+      '<button type="button" class="small" data-scan="save" data-i="' + i + '">Save topic</button>' +
+      "</div>" +
+      '<details><summary>Bob out of limits? Verify it yourself / with another AI</summary>' +
+      '<p class="sub">Fallback routes, all yours:</p>' +
+      '<div class="row">' +
+      '<a class="btn small" target="_blank" rel="noopener" href="' + ytURL(stem) + '">Search stem ↗</a>' +
+      '<a class="btn small" target="_blank" rel="noopener" href="' + ytURL(c.title) + '">Search title ↗</a>' +
+      '<button type="button" class="small" data-scan="load" data-i="' + i + '">Enter real evidence in SCORE (lifts the 79 cap)</button>' +
+      '<button type="button" class="small" data-scan="aiprompt" data-i="' + i + '">Copy Claude/Gemini verification prompt</button>' +
+      '<button type="button" class="small" data-scan="copy" data-i="' + i + '">Copy packet for Bob</button>' +
+      '<button type="button" class="small" data-scan="share" data-i="' + i + '">Share packet</button>' +
+      '<button type="button" class="small" data-scan="download" data-i="' + i + '">Download packet .txt</button>' +
+      "</div>" +
+      '<p class="sub" style="margin-top:8px">Manual route: open the searches, copy 3 real competitor rows (views/subs/age) into SCORE over the ESTIMATE rows, save — the cap lifts and the score becomes real. That saved topic is then marked VERIFIED.</p>' +
+      "</details></div>";
+  }).join("");
+}
+function renderScanHistory(){
+  var el = $("scanHistory"); if (!el) return;
+  var h = state.scanHistory || [];
+  if (!h.length){ el.innerHTML = '<p class="sub">No scans yet. Hit the big button.</p>'; return; }
+  el.innerHTML = h.map(function(s){
+    return '<div class="list-item"><div class="t">' + esc(s.date) + " · top " + Math.round(s.topScore) + "/100</div>" +
+      '<div class="m">' + esc(s.provider) + " · " + s.count + " candidates · top: " + esc(s.topTitle) +
+      (s.sends && s.sends.length ? "<br>Sent to Bob: " + s.sends.map(function(x){ return esc(x.title) + " (" + esc(x.at) + ")"; }).join(" · ") : "") +
+      "</div></div>";
+  }).join("");
+}
+function candidateDraft(r){
+  var c = r.candidate;
+  return {
+    title:c.title, pain:c.pain, identity:c.identity, thinker:c.thinker,
+    searchStem:c.searchStem, autocomplete:scanPhrasesFound.slice(0,6).join("\n"),
+    competitors:c.estimatedEvidence.map(function(e){
+      return { title:e.title, views:e.views, subs:e.subs, ageDays:e.ageDays };
+    }),
+    saturation:c.saturation, whyNow:c.sequelToWinner ? "sequel" : "evergreen",
+    whyNote:(c.whyNow||"") + " [SCAN provisional " + Math.round(r.score) + "/100 — evidence ESTIMATED, replace rows with real videos]",
+    sequel:c.sequelTitles.length >= 1, sequelTitles:c.sequelTitles.join("\n"),
+    needsCredentials:false, sliders:Object.assign({}, c.sliders)
+  };
+}
+function loadScanCandidate(i){
+  var r = scanRanked[i]; if (!r) return;
+  fillDraft(candidateDraft(r));
+  fillChecklist(PC.candidateChecklist(r.candidate));
+  state.selection = { title:r.candidate.title, thumb:r.candidate.thumbnailText, hook:r.candidate.hook };
+  loadedTopicId = null; generated = generatePackage(collectDraft()); renderPackage();
+  persist(); showTab("score"); updateScore();
+  $("saveMsg").textContent = "Loaded from SCAN at provisional " + Math.round(r.score) +
+    "/100. Competitor rows are ESTIMATES — replace all three with real videos you find, then Save. Real rows lift the cap and mark it VERIFIED.";
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+function saveScanCandidate(i){
+  var r = scanRanked[i]; if (!r) return;
+  var draft = candidateDraft(r);
+  var record = {
+    id:uid(), draft:draft, checklist:PC.candidateChecklist(r.candidate),
+    selection:{ title:r.candidate.title, thumb:r.candidate.thumbnailText, hook:r.candidate.hook },
+    score:r.score, verdict:r.verdict + " (provisional)",
+    verifyStatus:((state.verify||{})[PC.titleKey(r.candidate.title)]||{}).status || "unverified",
+    savedAt:new Date().toISOString().slice(0,10)
+  };
+  state.savedTopics.push(record); persist(); renderSaved();
+  scanStatus("<b>Saved:</b> “" + esc(r.candidate.title) + "” at provisional " + Math.round(r.score) +
+    "/100. Find it in SCORE → Saved topics. Replace the estimate rows to verify it.");
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+function copyText(text, doneMsg){
+  function fallback(){
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      document.execCommand("copy"); ta.remove();
+      scanStatus("<b>" + esc(doneMsg) + "</b>");
+    } catch(e){
+      scanStatus("Copy failed on this browser — use Download packet .txt instead.", true);
+    }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      scanStatus("<b>" + esc(doneMsg) + "</b>");
+    }).catch(fallback);
+  } else fallback();
+}
+function sendToBob(i){
+  var r = scanRanked[i]; if (!r) return;
+  var packet = PC.buildVerifyPacket(r.candidate, r, channelFromUI());
+  function copiedRoute(){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(packet).catch(function(){});
+    } else {
+      try { var ta=document.createElement("textarea"); ta.value=packet;
+        ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta);
+        ta.select(); document.execCommand("copy"); ta.remove(); } catch(e){}
+    }
+    scanStatus("<b>Packet copied.</b> Paste it into Bob's chat: " +
+      '<a class="btn small primary" target="_blank" rel="noopener" href="https://muse.ai">Open Muse ↗</a>' +
+      "<br>Bob out of limits / no reply? Use the fallback panel on the card — verify it yourself or paste the prompt into another free AI.");
+    markVerify(r.candidate.title, "sent-to-bob");
+    renderScanResults();
+    window.scrollTo({ top:0, behavior:"smooth" });
+  }
+  if (navigator.share){
+    navigator.share({ title:"Purple Cow verify: " + r.candidate.title, text:packet })
+      .then(function(){
+        markVerify(r.candidate.title, "sent-to-bob");
+        renderScanResults();
+        scanStatus("<b>Shared.</b> If you picked the Muse app, the packet is in Bob's chat — he'll verify real numbers and reply ship/kill. No reply? Fallback panel on the card.");
+        window.scrollTo({ top:0, behavior:"smooth" });
+      })
+      .catch(function(){ copiedRoute(); });
+  } else copiedRoute();
+}
+function sharePacket(i){
+  var r = scanRanked[i]; if (!r) return;
+  var packet = PC.buildVerifyPacket(r.candidate, r, channelFromUI());
+  if (navigator.share){
+    navigator.share({ title:"Purple Cow verify: " + r.candidate.title, text:packet })
+      .then(function(){ markVerify(r.candidate.title, "sent-to-bob"); renderScanResults(); })
+      .catch(function(){ /* user cancelled share sheet — not an error */ });
+  } else {
+    copyText(packet, "Share sheet not available here — packet copied instead. Paste it to Bob.");
+  }
+}
+function downloadPacket(i){
+  var r = scanRanked[i]; if (!r) return;
+  var packet = PC.buildVerifyPacket(r.candidate, r, channelFromUI());
+  var blob = new Blob([packet], { type:"text/plain" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "purple-cow-verify-" + PC.titleKey(r.candidate.title).replace(/\s+/g,"-").slice(0,40) + ".txt";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+}
+$("btnScan").addEventListener("click", runScan);
+$("scanResults").addEventListener("click", function(ev){
+  var b = ev.target.closest("[data-scan]");
+  if (!b) return;
+  var i = parseInt(b.getAttribute("data-i"),10), act = b.getAttribute("data-scan");
+  var r = scanRanked[i]; if (!r) return;
+  if (act === "load") loadScanCandidate(i);
+  else if (act === "save") saveScanCandidate(i);
+  else if (act === "bob") sendToBob(i);
+  else if (act === "share") sharePacket(i);
+  else if (act === "download") downloadPacket(i);
+  else if (act === "copy") copyText(PC.buildVerifyPacket(r.candidate, r, channelFromUI()),
+    "Packet copied — paste it into your Muse chat with Bob.");
+  else if (act === "aiprompt") copyText(PC.buildVerifyPrompt(r.candidate, r, channelFromUI()),
+    "Verification prompt copied — paste it into Claude, Gemini, or any free AI chat.");
+});
+["aiProvider","aiKey","aiGeminiModel","aiOrModel","aiOrCustom"].forEach(function(id){
+  $(id).addEventListener("input", readAiUI);
+  $(id).addEventListener("change", readAiUI);
+});
+document.querySelectorAll("#channelPanel input, #channelPanel textarea").forEach(function(el){
+  el.addEventListener("input", function(){ state.channel = channelFromUI(); persist(); });
 });
 
 /* ---------- init ---------- */
@@ -1465,6 +2373,7 @@ function initFromState(){
   });
   if (state.calibrate.length) fillCalForm(state.calibrate[0]);
   generated = generatePackage(collectDraft());
+  fillAiUI(); fillChannelUI(state.channel); renderScanHistory();
   renderPackage(); renderSaved(); renderLogs(); renderCalibrate(); updateScore();
 }
 initFromState();
