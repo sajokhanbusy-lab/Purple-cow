@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
-<title>Purple Cow v7 — one-button scan, evidence or kill it</title>
+<title>Purple Cow v8 — scan, script under 8 minutes, book placed properly</title>
 <style>
 :root{
   --bg:#12081f; --bg2:#1a0d2e; --panel:#201238; --panel2:#2a1850;
@@ -18,7 +18,7 @@ html{-webkit-text-size-adjust:100%}
 body{
   margin:0; background:radial-gradient(120% 60% at 50% 0%, #2b1452 0%, var(--bg) 55%);
   color:var(--ink); font:16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  padding-bottom:calc(128px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  padding-bottom:calc(152px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
 }
 main{max-width:920px;margin:0 auto;padding:14px 14px 8px}
 header.top{max-width:920px;margin:0 auto;padding:16px 14px 0}
@@ -36,7 +36,7 @@ button:active,.btn:active{transform:translateY(1px)}
 button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 button.ghost{background:transparent}
 button.danger{border-color:#7f2d3d;color:var(--bad);background:transparent}
-button.small{min-height:40px;padding:7px 11px;font-size:14px}
+button.small,.btn.small{min-height:44px;padding:9px 12px;font-size:14px}
 .card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:14px 0}
 .card h2{margin:0 0 4px;font-size:19px}
 .card h3{margin:18px 0 6px;font-size:16px}
@@ -97,7 +97,7 @@ ol.flop li{margin:7px 0}
 .option .ok{color:var(--good);font-size:12px;font-weight:800;display:block;margin-top:3px}
 nav.tabs{
   position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(5,1fr);
-  background:rgba(18,8,31,.97);border-top:1px solid var(--line);
+  background:#12081f;border-top:1px solid var(--line);box-shadow:0 -12px 28px rgba(0,0,0,.55);
   padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
 }
 nav.tabs button{background:none;border:none;border-radius:0;min-height:62px;font-size:11px;letter-spacing:.1em;font-weight:800;color:var(--faint);flex-direction:column;gap:2px}
@@ -106,7 +106,7 @@ nav.tabs button.active{color:#fff;background:#2a1850;box-shadow:inset 0 3px 0 va
 section.tab{display:none}
 section.tab.active{display:block}
 details{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:14px 0;background:#180c30}
-summary{cursor:pointer;font-weight:800;min-height:32px;padding:4px 0}
+summary{cursor:pointer;font-weight:800;min-height:44px;padding:10px 0;display:flex;align-items:center}
 details p,details li{color:var(--muted);font-size:15px}
 .note{border:1px solid #6d28d9;background:#241047;border-radius:12px;padding:11px 13px;font-size:14px;color:var(--accent2);margin:10px 0}
 .warnbox{border-color:#92400e;background:#2b1a05;color:#fcd34d}
@@ -131,6 +131,17 @@ ol.steps li.done{color:var(--good);border-color:#14532d}
 .minibar{display:grid;grid-template-columns:86px 1fr 52px;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin:3px 0}
 .minibar .bar{margin:0}
 .minibar b{color:var(--accent2);text-align:right}
+button:focus-visible,.btn:focus-visible,summary:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+button:disabled{opacity:.55;cursor:wait}
+details.backup{margin:10px 0;padding:4px 12px}
+textarea.script-text{min-height:440px;font-size:15px;line-height:1.65}
+.placement{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:#180c30}
+.placement textarea{min-height:92px;margin-top:8px;font-size:14px}
+.toast{position:fixed;left:14px;right:14px;bottom:calc(86px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));z-index:80;
+  background:#2a1850;border:1px solid var(--accent);color:var(--ink);border-radius:14px;padding:13px 15px;
+  font-weight:700;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.toast.warnbox{background:#2b1a05;border-color:#92400e;color:#fcd34d}
+.raw-note{font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -139,13 +150,17 @@ ol.steps li.done{color:var(--good);border-color:#14532d}
     <h1>PURPLE <span class="cow">COW</span></h1>
     <span class="tag">One button. Evidence first. Familiar pain, sharper frame.</span>
   </div>
-  <div class="top-actions">
-    <button type="button" class="small" id="btnExport">Export JSON</button>
-    <label class="btn small" for="importFile" style="min-height:40px">Import JSON</label>
-    <input type="file" id="importFile" accept="application/json,.json" class="hidden">
-    <button type="button" class="small ghost" id="btnReset">Reset to demo</button>
-  </div>
-  <p class="sub" style="margin-top:8px">£0. SCAN finds highest-probability topics in one tap — free AI if you paste a free key (stays on this device), offline engine if you don't. Scan scores are <b>provisional, capped at 79</b>, until real competitor numbers replace AI estimates. Plain maths, never a promise.</p>
+  <p class="sub" style="margin-top:8px">£0. One tap: scan topics → generate a script under 8 minutes → book placements ready to copy. Free AI if you paste a free key (stays on this device), offline engine if you don't. Plain maths, never a promise.</p>
+  <details class="backup">
+    <summary>Data backup — export / import / reset</summary>
+    <div class="top-actions">
+      <button type="button" class="small" id="btnExport">Export JSON</button>
+      <label class="btn small" for="importFile">Import JSON</label>
+      <input type="file" id="importFile" accept="application/json,.json" class="hidden">
+      <button type="button" class="small ghost" id="btnReset">Reset to demo</button>
+    </div>
+    <p class="sub">Export backs up topics, scripts, logs and calibration. Your API key is stripped from exports.</p>
+  </details>
 </header>
 
 <main>
@@ -162,11 +177,54 @@ ol.steps li.done{color:var(--good);border-color:#14532d}
       <li data-step="generate">Generating candidates</li>
       <li data-step="score">Scoring + ranking</li>
     </ol>
-    <div id="scanStatus"></div>
+    <div id="scanStatus" aria-live="polite"></div>
     <div id="scanPhrases"></div>
   </div>
 
-  <div id="scanResults"></div>
+  <div id="scanResults"><div class="card"><h2>Nothing scanned yet</h2>
+    <p class="sub">Tap the big SCAN button. You get 12 ranked candidates — <b>raw score big</b>, provisional cap as a badge — then <b>Generate script</b> on any card for a sub-8-minute Ezra script with The Spook Audit placed at ~40% + end CTA + pinned/description/community copy.</p></div></div>
+
+  <div class="card" id="scriptCard">
+    <h2>Generate script — under 8 minutes, book placed properly</h2>
+    <p class="sub">One tap on any scan card, saved topic, or the button below for the current SCORE topic. Ezra voice: paradox hook, mechanism by 1:00, re-hook every 60–90s. <b>The Spook Audit</b> bridge lands at ~40% (never in the first 60 seconds), end CTA last, plus pinned comment, description and community post — each copyable. No free AI key = labelled skeleton to flesh out, never a fake full script.</p>
+    <p class="sub">Script for: <b id="scriptForTitle">Current SCORE topic</b></p>
+    <div class="row" role="group" aria-label="Script length">
+      <span class="badge">LENGTH</span>
+      <button type="button" class="small" data-script-min="5">5 min · ~725 words</button>
+      <button type="button" class="small" data-script-min="6">6 min · ~870 words</button>
+      <button type="button" class="small" data-script-min="7">7 min · ~1,015 words</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button type="button" class="primary" id="btnGenScript" style="flex:1 1 100%;min-height:56px;font-size:17px">GENERATE SCRIPT</button>
+      <button type="button" class="small" id="btnScriptRegen">Regenerate</button>
+      <button type="button" class="small" id="btnScriptTighten">Tighten</button>
+      <button type="button" class="small" id="btnScriptExpand">Expand</button>
+    </div>
+    <div id="scriptStatus" aria-live="polite"></div>
+    <div id="scriptMeta"></div>
+    <label class="field"><span>Script <span class="hint">— editable, word count updates live</span></span>
+      <textarea id="scriptText" class="script-text" placeholder="Tap GENERATE SCRIPT, or Generate script on a scan card / saved topic."></textarea></label>
+    <div class="row">
+      <button type="button" class="primary small" id="btnCopyScript">Copy script</button>
+      <button type="button" class="small" id="btnDownloadScript">Download .txt (script + placements)</button>
+      <button type="button" class="small" id="btnSaveScript">Save with topic</button>
+    </div>
+    <h3>Book placements — copy each one where it belongs</h3>
+    <div id="placementList"><p class="sub">Generated with the script: in-script bridge, end CTA, pinned comment, description block, community post.</p></div>
+  </div>
+
+  <details id="bookPanel">
+    <summary>Book marketing — The Spook Audit (edit price / paste Gumroad link)</summary>
+    <p class="sub">150-page reinvention manual: 14 days, homework, CBT-style thought records, psychoanalysis-inspired exercises. Not therapy, no healing promises — the promise is seeing and testing your scripts. Until you paste the live link, every placement uses <b>[BOOK LINK]</b> so nothing fake ships.</p>
+    <label class="field"><span>Book title</span><input type="text" id="bookTitle" autocomplete="off"></label>
+    <label class="field"><span>Subtitle</span><input type="text" id="bookSubtitle" autocomplete="off"></label>
+    <div class="grid2">
+      <label class="field"><span>Price line</span><input type="text" id="bookPrice" autocomplete="off"></label>
+      <label class="field"><span>Buy link <span class="hint">— paste Gumroad link when live</span></span>
+        <input type="text" id="bookLink" autocomplete="off" placeholder="[BOOK LINK] until live"></label>
+    </div>
+  </details>
+
 
   <details id="aiSettings">
     <summary>Free AI settings</summary>
@@ -324,6 +382,7 @@ ol.steps li.done{color:var(--good);border-color:#14532d}
     <div class="row" style="margin-top:16px">
       <button type="button" class="primary" id="btnSaveTopic">Save scored topic</button>
       <button type="button" id="btnGoPackage">Package it →</button>
+      <button type="button" class="primary" id="btnScriptScore">Generate script (&lt;8 min)</button>
       <button type="button" class="ghost" id="btnClearTopic">New blank topic</button>
     </div>
     <p class="sub" id="saveMsg" style="margin-top:8px"></p>
@@ -509,11 +568,12 @@ ol.steps li.done{color:var(--good);border-color:#14532d}
 </section>
 
 <footer>
-  Purple Cow v7. One-button scan, free AI optional, deterministic scoring, saved only on this device (export JSON to back up; API key is stripped from exports).
+  Purple Cow v8. One-button scan, sub-8-minute scripts, book placements, free AI optional, deterministic scoring, saved only on this device (export JSON to back up; API key is stripped from exports).
   A high score means the evidence is strong — it never means views are guaranteed. The manual under the video is worth more than the score that picked the topic.
 </footer>
 </main>
 
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <nav class="tabs" aria-label="Purple Cow tabs">
   <button type="button" data-tab="scan" class="active"><span class="ic">⌁</span>SCAN</button>
   <button type="button" data-tab="score"><span class="ic">◎</span>SCORE</button>
@@ -748,7 +808,7 @@ function voidGate(views, subs, ageDays){
 }
 
 
-/* ================= v7 SCAN engine (pure, testable) =================
+/* ================= SCAN engine (pure, testable) =================
    One button on top, complexity underneath. AI proposes, maths disposes.
    AI-estimated evidence is UNVERIFIED: scan scores are provisional and
    hard-capped at 79 until real competitor numbers replace the estimates. */
@@ -921,7 +981,7 @@ function buildScanPrompt(channel, phrases, context){
     context.logSummary ? "LOGGED RESULTS SO FAR (predicted vs actual, learn from these): " + context.logSummary : "",
     context.calibrateSummary ? "CALIBRATION WINNERS/LOSERS: " + context.calibrateSummary : "",
     context.savedTitles && context.savedTitles.length ? "ALREADY SAVED — do not repeat: " + context.savedTitles.join(" | ") : "",
-    phrases && phrases.length ? "LIVE YOUTUBE AUTOCOMPLETE PHRASES (real search demand, use as stems where they fit): " + phrases.join(" | ") : "No live autocomplete available this scan — rely on winner lanes.",
+    phrases && phrases.length ? "LIVE YOUTUBE AUTOCOMPLETE PHRASES (real search demand, already weighted toward identity-script lanes — prefer the early ones as stems, ignore generic ones): " + phrases.join(" | ") : "No live autocomplete available this scan — rely on winner lanes.",
     "",
     "RULES:",
     "- Identity-script and dangerous-thinker lanes only. Familiar pain, sharper frame.",
@@ -934,6 +994,26 @@ function buildScanPrompt(channel, phrases, context){
     "Reply with ONLY a JSON array of exactly 12 objects, no markdown, no commentary. Each object exactly:",
     "{\"title\":\"\",\"pain\":\"\",\"identity\":\"\",\"thinker\":\"\",\"searchStem\":\"\",\"thumbnailText\":\"\",\"hook\":\"\",\"whyNow\":\"\",\"whyBlowUp\":\"\",\"flopRisk\":\"\",\"sequelTitles\":[\"\",\"\"],\"sequelToWinner\":false,\"saturation\":\"some\",\"sliders\":{\"recognition\":8,\"emotion\":8,\"contrarian\":8,\"retention\":8,\"share\":7},\"estimatedEvidence\":[{\"views\":200000,\"subs\":30000,\"ageDays\":60},{\"views\":90000,\"subs\":12000,\"ageDays\":45},{\"views\":50000,\"subs\":8000,\"ageDays\":90}]}"
   ].filter(Boolean).join("\n");
+}
+
+/* Weight live autocomplete phrases toward identity-script lanes.
+   Generic stems ("why do i hate my job") sink; normie/script/mask/debt/
+   performance/approval/thinker phrases rise. Pure + testable. */
+var LANE_WORDS = ["normie","script","mask","spook","stirner","nietzsche","foucault",
+  "perform","fake","approval","owe nothing","debt","identity","personality",
+  "therapy culture","ai companion","being seen","who am i","real self","conform",
+  "society","guilt","shame","people think","rehearse"];
+function phraseLaneScore(phrase){
+  var p = String(phrase||"").toLowerCase(), score = 0;
+  LANE_WORDS.forEach(function(w){ if (p.indexOf(w) !== -1) score += (w.length > 7 ? 3 : 2); });
+  LOSER_PHRASES.forEach(function(w){ if (p.indexOf(w) !== -1) score -= 4; });
+  if (/^why do i (hate|feel|have|get|keep)/.test(p) && score === 0) score -= 1;
+  return score;
+}
+function rankPhrases(phrases){
+  return (phrases||[]).slice().sort(function(a,b){
+    return phraseLaneScore(b) - phraseLaneScore(a) || String(a).length - String(b).length;
+  });
 }
 
 /* Offline engine: no key, no network — proven lanes + templates + scoring.
@@ -963,7 +1043,10 @@ function offlineCandidates(channel, phrases, seed){
   for (var i=0;i<12;i++){
     var p = OFFLINE_POOL[(start+i)%n];
     var stem = p[4];
-    var phraseHit = (phrases||[]).filter(function(ph){ return ph.toLowerCase().indexOf(stem.split(" ").slice(0,3).join(" ")) !== -1; })[0];
+    var phraseHit = rankPhrases((phrases||[]).filter(function(ph){
+      return ph.toLowerCase().indexOf(stem.split(" ").slice(0,3).join(" ")) !== -1 ||
+             phraseLaneScore(ph) >= 3;
+    }))[0];
     out.push(normalizeCandidate({
       title:p[0], pain:p[1], identity:p[2], thinker:p[3], searchStem:phraseHit || stem,
       thumbnailText:p[5],
@@ -1031,6 +1114,305 @@ function buildVerifyPrompt(c, ranked, channel){
   return "You are verifying a YouTube topic for a small philosophy/psychology channel. Check demand for the topic below: search your knowledge for competitor videos in this lane, estimate their views/subscribers/age honestly, judge saturation, and return: (1) 3 competitor rows with numbers, (2) a rescored total out of 100 (demand 25, outlier proof 20, identity recognition 15, packaging 15, retention 10, novelty 10, share/sequel 5, minus penalties), (3) SHIP or KILL, (4) one packaging improvement. Flag every number you are unsure of as an estimate — do not invent precision.\n\n" + buildVerifyPacket(c, ranked, channel);
 }
 
+
+/* ================= v8 SCRIPT + BOOK engine (pure, testable) =================
+   Scripts under 8 minutes, Sajid's talking style, book marketing placed
+   where retention survives it: bridge at ~40%, CTA at the end, never in
+   the first 60 seconds. Marketing is assembled locally so placements are
+   guaranteed present and exact, whatever the AI returns. */
+var SCRIPT_WPM = 145;
+var SCRIPT_BUDGETS = { 5:725, 6:870, 7:1015 };
+var BOOK_DEFAULT = {
+  title:"The Spook Audit",
+  subtitle:"De-Spook Your Mind in 14 Days",
+  price:"$17 founding price",
+  link:""
+};
+function normalizeBook(b){
+  b = b || {};
+  return {
+    title:String(b.title || BOOK_DEFAULT.title).trim() || BOOK_DEFAULT.title,
+    subtitle:String(b.subtitle || BOOK_DEFAULT.subtitle).trim(),
+    price:String(b.price || BOOK_DEFAULT.price).trim(),
+    link:String(b.link || "").trim()
+  };
+}
+function bookLink(book){
+  book = normalizeBook(book);
+  return book.link || "[BOOK LINK]";
+}
+function scriptMinutes(m){
+  m = parseInt(m,10);
+  return SCRIPT_BUDGETS[m] ? m : 6;
+}
+function scriptBudget(m){ return SCRIPT_BUDGETS[scriptMinutes(m)]; }
+/* Spoken words only: [markers], headings and markdown do not get read aloud. */
+function countWords(text){
+  var s = String(text || "")
+    .replace(/\[[^\]]*\]/g, " ")
+    .replace(/[#>*_`]/g, " ");
+  var words = s.split(/\s+/).filter(function(w){ return /[A-Za-z0-9]/.test(w); });
+  return words.length;
+}
+function estimateSeconds(words){ return Math.round((words || 0) / SCRIPT_WPM * 60); }
+function fmtDuration(seconds){
+  seconds = Math.max(0, Math.round(seconds || 0));
+  return Math.floor(seconds/60) + ":" + ("0" + (seconds%60)).slice(-2);
+}
+function normalizeScriptTopic(t){
+  t = t || {};
+  var d = t.draft || t;
+  var sel = t.selection || {};
+  return {
+    title:String(sel.title || d.title || "").trim(),
+    pain:String(d.pain || "").trim(),
+    identity:String(d.identity || d.enemy || "the script").trim() || "the script",
+    thinker:String(d.thinker || "").trim(),
+    searchStem:String(d.searchStem || d.stem || "").trim(),
+    hook:String(sel.hook || d.hook || "").trim(),
+    thumbnailText:String(sel.thumb || d.thumbnailText || d.thumb || "").trim(),
+    whyNow:String(d.whyNow || d.whyNote || "").trim(),
+    sequelTitles:Array.isArray(d.sequelTitles) ? d.sequelTitles.slice(0,2).map(String)
+      : String(d.sequelTitles || "").split("\n").map(function(s){return s.trim();}).filter(Boolean).slice(0,2)
+  };
+}
+function enemyShort(identity){
+  return String(identity || "the script").trim().replace(/^the\s+/i,"") || "script";
+}
+function buildMarketing(topic, book){
+  topic = normalizeScriptTopic(topic); book = normalizeBook(book);
+  var link = bookLink(book);
+  var enemy = enemyShort(topic.identity);
+  var bookName = book.title + (book.subtitle ? ": " + book.subtitle : "");
+  var bridge = [
+    "And notice what just happened. You did not argue with " + topic.identity + ". You recognised it.",
+    "That recognition is exactly what " + book.title + " trains. Fourteen days. One script caught per day, written down, predicted, then tested against real life instead of obeyed on autopilot.",
+    "No healing promises. No therapy-speak. Just evidence about which voice is yours and which one was installed. The link is below — " + link + " — but finish this first. The mechanism matters more than the pitch."
+  ].join("\n");
+  var endCta = "If you want the fourteen-day version of this — catch the " + enemy +
+    ", test it, stop obeying it — " + bookName + " is linked below: " + link +
+    " (" + book.price + "). The script is not you. It never was.";
+  var pinned = (topic.hook || topic.title) + "\n\n" +
+    "The exercise behind this video is in " + bookName + " — a 150-page reinvention manual: 14 days, homework, CBT-style thought records, psychoanalysis-inspired exercises. Not therapy. A way to see the script, test it, and stop performing it.\n" +
+    book.price + ": " + link + "\n\nWhich line in the video caught your script?";
+  var tagWords = (topic.searchStem + " " + topic.identity + " " + topic.thinker +
+    " philosophy psychology identity script ezra").toLowerCase()
+    .replace(/[^a-z0-9\s]/g," ").split(/\s+/).filter(Boolean);
+  var seenTag = {}, tags = [];
+  tagWords.forEach(function(w){
+    if (w.length > 2 && !seenTag[w] && tags.length < 12){ seenTag[w] = 1; tags.push("#" + w); }
+  });
+  var description = [
+    topic.hook || topic.title,
+    bookName + " — " + book.price + ": " + link,
+    "",
+    topic.title,
+    topic.pain ? "The pain underneath it: " + topic.pain : "",
+    "Today we are examining " + topic.identity + (topic.thinker ? " through " + topic.thinker : "") +
+      " — where it was installed, how it runs you, and the small real-world test that proves it is a script, not a self.",
+    "",
+    book.title + " is a 150-page, 14-day manual for catching and testing the scripts you inherited: daily homework, CBT-style thought records, psychoanalysis-inspired prompts. It does not promise healing. It gives you evidence.",
+    "Get it here: " + link,
+    "",
+    tags.join(" ")
+  ].filter(function(l){ return l !== ""; }).join("\n");
+  var community = "New video: " + topic.title + "\n\n" +
+    (topic.hook || ("Today we are examining " + topic.identity + ".")) + "\n\n" +
+    "If it catches something in you, the fourteen-day manual is " + bookName +
+    " (" + book.price + "): " + link + "\n" +
+    "Catch the script. Test it. Stop obeying it.";
+  return [
+    { key:"bridge", label:"In-script bridge (~40%, after the mechanism)", text:bridge },
+    { key:"endCta", label:"End CTA (last ~20 seconds)", text:endCta },
+    { key:"pinned", label:"Pinned comment (paste-ready)", text:pinned },
+    { key:"description", label:"Description block (paste-ready)", text:description },
+    { key:"community", label:"Community post (paste-ready)", text:community }
+  ];
+}
+function buildScriptPrompt(topic, minutes, book, channel){
+  topic = normalizeScriptTopic(topic); book = normalizeBook(book);
+  minutes = scriptMinutes(minutes);
+  var budget = scriptBudget(minutes);
+  var bridgeAt = fmtDuration(minutes * 60 * 0.4);
+  return [
+    "Write a complete YouTube script for Ezra @ezraphilosophy. Reply with ONLY the script, plain text, section markers in [brackets] with timestamps. No commentary, no markdown fences.",
+    "",
+    "TOPIC (stay on this exact topic and angle — do not flip it):",
+    "Title: " + topic.title,
+    "Viewer pain: " + topic.pain,
+    "Identity/enemy: " + topic.identity,
+    topic.thinker ? "Thinker/concept: " + topic.thinker : "Thinker/concept: choose ONE that genuinely fits, or none",
+    topic.hook ? "Opening hook to build from: " + topic.hook : "",
+    topic.whyNow ? "Why now: " + topic.whyNow : "",
+    channel && channel.lanes ? "Channel lanes: " + channel.lanes : "",
+    "",
+    "LENGTH — HARD RULE: " + minutes + " minutes at ~145 words per minute = about " + budget +
+      " spoken words. Target " + Math.round(budget*0.95) + "–" + Math.round(budget*1.03) +
+      " words. NEVER exceed " + Math.min(1150, Math.round(budget*1.08)) +
+      " words. Under 8:00 total, always. Section markers do not count as words.",
+    "",
+    "SAJID'S TALKING STYLE — follow exactly:",
+    "- [0:00 HOOK] Paradox hook in the first 5 seconds. No greeting, no intro, no 'welcome back'.",
+    "- Thesis announced early: 'Today we are examining…' (or looking at / dismantling).",
+    "- A 'Think about…' second-person scene inside the first 40 seconds. Mundane, specific, recognisable.",
+    "- Surface explanation named and rejected: 'Most people would say… But…'",
+    "- [~1:00 MECHANISM] The deeper mechanism lands by 1:00, legitimised by ONE named thinker/concept in a single clause. No lecture, no fake quotes — never invent a quotation.",
+    "- ONE governing metaphor, escalated across the whole script. Do not stack metaphors.",
+    "- [RE-HOOK] open loop every 60–90 seconds, marked with its timestamp. Each re-hook raises the stakes or withholds the next piece.",
+    "- Negation-redefinition: 'This is not X. This is Y.' Triads. Long build, then a short verdict stab.",
+    "- Pronouns: 'we' diagnoses collectively, 'you' accuses the viewer, almost no 'I', no personal anecdote, no credentials.",
+    "- Rhetorical questions in clusters, answered immediately, often with 'Because…'.",
+    "- Close returns to the opening behaviour. Aphoristic imperative. NO summary list, NO subscribe begging, NO sign-off.",
+    "- Banned: generic self-help phrasing (" + LOSER_PHRASES.slice(0,10).join(", ") +
+      "), therapy-speak, healing promises, diagnosis, medical advice.",
+    "",
+    "BOOK PLACEMENTS — markers only, I insert the exact copy:",
+    "- Put the literal marker [BOOK BRIDGE] on its own line at about " + bridgeAt +
+      " (40% through, AFTER the mechanism has landed). Write NO book pitch anywhere else. Absolutely no pitch in the first 60 seconds.",
+    "- Put the literal marker [END CTA] on its own line as the final line, after the closing imperative.",
+    "",
+    "Structure: [0:00 HOOK] → thesis → Think-about scene → surface rejected → [1:00 MECHANISM] → metaphor escalation → [RE-HOOK] beats → [BOOK BRIDGE] at ~" +
+      bridgeAt + " → the real-world test → close → [END CTA]."
+  ].filter(Boolean).join("\n");
+}
+function cleanScriptText(text){
+  var s = String(text || "").trim();
+  s = s.replace(/^```(?:text|markdown)?\s*/i,"").replace(/\s*```$/,"");
+  return s.trim();
+}
+/* Insert bridge at ~40% and end CTA at the end if markers/copy are missing. */
+function assembleScript(raw, topic, minutes, book){
+  topic = normalizeScriptTopic(topic); book = normalizeBook(book);
+  minutes = scriptMinutes(minutes);
+  var marketing = buildMarketing(topic, book);
+  var bridge = marketing[0].text, endCta = marketing[1].text;
+  var s = cleanScriptText(raw);
+  var insertedBridge = false, insertedEnd = false;
+  if (/\[BOOK BRIDGE\]/i.test(s)){
+    s = s.replace(/\[BOOK BRIDGE\]/i, "[BOOK BRIDGE ~" + fmtDuration(minutes*60*0.4) + "]\n" + bridge);
+    insertedBridge = true;
+  } else if (s.indexOf(book.title) === -1 || s.indexOf(book.title) > s.length * 0.75){
+    var paras = s.split(/\n\s*\n/);
+    var total = countWords(s), acc = 0, at = Math.max(1, paras.length - 2);
+    for (var i=0;i<paras.length;i++){
+      acc += countWords(paras[i]);
+      if (acc >= total * 0.4 && acc >= 150){ at = i + 1; break; }
+    }
+    paras.splice(Math.min(at, paras.length), 0,
+      "[BOOK BRIDGE ~" + fmtDuration(minutes*60*0.4) + "]\n" + bridge);
+    s = paras.join("\n\n");
+    insertedBridge = true;
+  }
+  if (/\[END CTA\]/i.test(s)){
+    s = s.replace(/\[END CTA\]/i, "[END CTA]\n" + endCta);
+    insertedEnd = true;
+  } else if (s.slice(-500).indexOf(bookLink(book)) === -1){
+    s = s.replace(/\s+$/,"") + "\n\n[END CTA]\n" + endCta;
+    insertedEnd = true;
+  }
+  var words = countWords(s);
+  var seconds = estimateSeconds(words);
+  var budget = scriptBudget(minutes);
+  return {
+    script:s, minutes:minutes, budget:budget, words:words, seconds:seconds,
+    duration:fmtDuration(seconds),
+    overBudget:words > Math.round(budget * 1.08),
+    over8:seconds >= 480,
+    insertedBridge:insertedBridge, insertedEnd:insertedEnd,
+    marketing:marketing
+  };
+}
+function buildScriptRevisionPrompt(script, topic, targetWords, mode, book){
+  topic = normalizeScriptTopic(topic); book = normalizeBook(book);
+  targetWords = Math.max(500, Math.min(1150, Math.round(targetWords || 870)));
+  return [
+    (mode === "expand" ? "EXPAND" : "TIGHTEN") + " the Ezra script below to about " + targetWords +
+      " spoken words (hard maximum " + Math.min(1150, Math.round(targetWords*1.05)) +
+      " words, always under 8:00 at 145 wpm). Reply with ONLY the revised script, plain text, [timestamp] section markers kept.",
+    "Keep: the exact topic/angle (" + topic.title + "), paradox hook first 5 seconds, thesis, Think-about scene, surface explanation rejected, mechanism by 1:00 with one thinker in one clause, one governing metaphor, [RE-HOOK] every 60–90s, negation-redefinition, triads, we/you pronouns, aphoristic close, no summary, no subscribe begging, no invented quotes.",
+    "Keep the [BOOK BRIDGE] section at ~40% and the [END CTA] at the very end, wording unchanged. No other book pitch, none in the first 60 seconds.",
+    mode === "expand"
+      ? "Expand by deepening the mechanism, the scene and the metaphor — never by padding or repeating."
+      : "Tighten by cutting repetition and weak lines first — never cut the hook, mechanism, re-hooks or close.",
+    "",
+    "SCRIPT:",
+    String(script || "").slice(0, 12000)
+  ].join("\n");
+}
+/* callFn(prompt) -> Promise<string>. Auto-trim once if over budget. */
+function scriptFromAI(callFn, topic, minutes, book, channel){
+  minutes = scriptMinutes(minutes);
+  var prompt = buildScriptPrompt(topic, minutes, book, channel);
+  return callFn(prompt).then(function(raw){
+    var out = assembleScript(raw, topic, minutes, book);
+    out.mode = "ai"; out.autoTrimmed = false;
+    if (!out.overBudget && !out.over8) return out;
+    var trimPrompt = buildScriptRevisionPrompt(out.script, topic, out.budget, "tighten", book);
+    return callFn(trimPrompt).then(function(raw2){
+      var out2 = assembleScript(raw2, topic, minutes, book);
+      out2.mode = "ai"; out2.autoTrimmed = true;
+      return out2;
+    }).catch(function(){ return out; });
+  });
+}
+function offlineScriptSkeleton(topic, minutes, book){
+  topic = normalizeScriptTopic(topic); book = normalizeBook(book);
+  minutes = scriptMinutes(minutes);
+  var budget = scriptBudget(minutes);
+  var enemy = enemyShort(topic.identity);
+  var thinker = topic.thinker || "[ONE thinker who genuinely fits — name + one-clause gloss, no fake quote]";
+  var hook = topic.hook || ("You don't have a personality problem. You have a " + enemy +
+    " problem — and it was installed before you could speak.");
+  var t = function(frac){ return fmtDuration(minutes * 60 * frac); };
+  var lines = [
+    "[SKELETON — OFFLINE. Structure + prompts, not a finished script. Flesh out each beat in your voice, or paste a free AI key in SCAN settings and regenerate. Target: " +
+      minutes + " min ≈ " + budget + " spoken words, hard cap under 8:00.]",
+    "",
+    "[0:00 HOOK]",
+    hook,
+    "WRITE: one paradox accusation, first 5 seconds, no greeting. Title promise: " + topic.title,
+    "",
+    "[0:10 THESIS]",
+    "Today we are examining " + topic.identity + " — not as a flaw in you, but as a script running through you.",
+    "",
+    "[0:25 THINK ABOUT…]",
+    "Think about " + (topic.pain ? topic.pain.charAt(0).toLowerCase() + topic.pain.slice(1) : "the moment you catch yourself performing") + ".",
+    "WRITE: one mundane, specific scene. The viewer must see himself before he can argue.",
+    "",
+    "[0:50 SURFACE EXPLANATION — REJECTED]",
+    "Most people would say this is just personality, or confidence, or a phase. But that explanation protects the script. It never asks who installed it.",
+    "",
+    "[1:00 MECHANISM]",
+    "WRITE: the deeper mechanism, landed by 1:00. Legitimise in one clause: " + thinker + ".",
+    "This is not weakness. This is obedience to " + topic.identity + ".",
+    "",
+    "[" + t(0.28) + " RE-HOOK]",
+    "But the script has a second lock — and it is the one you defend.",
+    "WRITE: escalate the ONE governing metaphor here. Pick it now (fortress / debt / mask / prison) and do not stack another.",
+    "",
+    "[BOOK BRIDGE ~" + t(0.4) + "]",
+    buildMarketing(topic, book)[0].text,
+    "",
+    "[" + t(0.55) + " RE-HOOK]",
+    "So why does knowing this change nothing?",
+    "WRITE: answer immediately. Because recognition is not a test. The script survives being seen; it dies being tested.",
+    "",
+    "[" + t(0.72) + " THE TEST]",
+    "WRITE: one small, real-world, low-stakes test the viewer can run today. Prediction first, then evidence. What would the " + enemy + " make you do — and what happens if you don't?",
+    "",
+    "[" + t(0.88) + " CLOSE]",
+    "WRITE: return to the opening behaviour from the hook. Aphoristic imperative. No summary list, no subscribe begging.",
+    "The script is not you. It never was.",
+    "",
+    "[END CTA]",
+    buildMarketing(topic, book)[1].text
+  ];
+  var out = assembleScript(lines.join("\n"), topic, minutes, book);
+  out.mode = "skeleton"; out.skeleton = true; out.autoTrimmed = false;
+  out.targetWords = budget; out.targetDuration = fmtDuration(minutes * 60);
+  return out;
+}
+
 var PC = { scoreTopic:scoreTopic, competitorCalc:competitorCalc, logVerdict:logVerdict,
            voidGate:voidGate, verdictFor:verdictFor, findLoserPhrases:findLoserPhrases,
            DEFAULT_WEIGHTS:DEFAULT_WEIGHTS, LOSER_PHRASES:LOSER_PHRASES,
@@ -1039,7 +1421,16 @@ var PC = { scoreTopic:scoreTopic, competitorCalc:competitorCalc, logVerdict:logV
            candidatesFromAI:candidatesFromAI, candidateChecklist:candidateChecklist,
            rankCandidates:rankCandidates, buildScanPrompt:buildScanPrompt,
            offlineCandidates:offlineCandidates, buildVerifyPacket:buildVerifyPacket,
-           buildVerifyPrompt:buildVerifyPrompt };
+           buildVerifyPrompt:buildVerifyPrompt,
+           phraseLaneScore:phraseLaneScore, rankPhrases:rankPhrases,
+           SCRIPT_WPM:SCRIPT_WPM, SCRIPT_BUDGETS:SCRIPT_BUDGETS, BOOK_DEFAULT:BOOK_DEFAULT,
+           normalizeBook:normalizeBook, bookLink:bookLink, scriptMinutes:scriptMinutes,
+           scriptBudget:scriptBudget, countWords:countWords,
+           estimateSeconds:estimateSeconds, fmtDuration:fmtDuration,
+           normalizeScriptTopic:normalizeScriptTopic, buildMarketing:buildMarketing,
+           buildScriptPrompt:buildScriptPrompt, assembleScript:assembleScript,
+           buildScriptRevisionPrompt:buildScriptRevisionPrompt,
+           scriptFromAI:scriptFromAI, offlineScriptSkeleton:offlineScriptSkeleton };
 if (typeof window !== "undefined") window.PC = PC;
 if (typeof module !== "undefined" && module.exports) module.exports = PC;
 </script>
@@ -1187,7 +1578,9 @@ function defaultState(){
     ai:{ provider:"gemini", apiKey:"", geminiModel:"gemini-2.0-flash",
          orModel:"deepseek/deepseek-chat-v3-0324:free", orCustom:"" },
     channel:JSON.parse(JSON.stringify(PC.CHANNEL_DATA)),
-    scanHistory:[], verify:{}
+    scanHistory:[], verify:{},
+    book:Object.assign({}, PC.BOOK_DEFAULT),
+    scriptDraft:{ minutes:6, topic:null, text:"", marketing:[], mode:"", skeleton:false }
   };
 }
 var state = defaultState();
@@ -1201,13 +1594,22 @@ try {
 function persist(){
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(err){}
 }
-/* v7 migration: keep user data, add new fields, merge real-video seeds once. */
-(function migrateV7(){
+/* Migration: keep user data, add new fields, merge real-video seeds once.
+   Callable after import/reset too. */
+function migrateState(){
   var fresh = defaultState();
   if (!state.ai) state.ai = fresh.ai;
   if (!state.channel) state.channel = fresh.channel;
   if (!state.scanHistory) state.scanHistory = [];
   if (!state.verify) state.verify = {};
+  state.book = PC.normalizeBook(state.book);
+  if (!state.scriptDraft) state.scriptDraft = fresh.scriptDraft;
+  if (!Array.isArray(state.savedTopics)) state.savedTopics = [];
+  if (!Array.isArray(state.logs)) state.logs = fresh.logs;
+  if (!Array.isArray(state.calibrate)) state.calibrate = fresh.calibrate;
+  if (!state.weights) state.weights = fresh.weights;
+  if (!state.selection) state.selection = fresh.selection;
+  if (!state.checklist) state.checklist = fresh.checklist;
   if ((state.seedVersion || 1) < 2){
     var logTitles = {}; state.logs.forEach(function(e){ logTitles[PC.titleKey(e.title)] = 1; });
     fresh.logs.forEach(function(e){ if (!logTitles[PC.titleKey(e.title)]) state.logs.push(e); });
@@ -1216,7 +1618,8 @@ function persist(){
     state.seedVersion = 2;
   }
   persist();
-})();
+}
+migrateState();
 
 /* ---------- build static controls ---------- */
 function sliderHTML(prefix, s, val){
@@ -1464,8 +1867,11 @@ function renderSaved(){
       (t.selection && t.selection.thumb ? ' · thumb “' + esc(t.selection.thumb) + '”' : "") +
       ' <span class="badge ' + (t.verifyStatus==="verified" ? "good" : t.verifyStatus==="sent-to-bob" ? "" : "warn") + '">' +
       esc((t.verifyStatus||"unverified").replace(/-/g," ").toUpperCase()) + "</span>" +
+      (t.script && t.script.text ? ' <span class="badge good">SCRIPT ' + esc(PC.fmtDuration(t.script.seconds||0)) + "</span>" : "") +
       ' · saved ' + esc(t.savedAt) + '</div>' +
-      '<div class="row"><button type="button" class="small" data-load-topic="' + t.id + '">Load</button>' +
+      '<div class="row"><button type="button" class="primary small" data-script-topic="' + t.id + '">' +
+      (t.script && t.script.text ? "Script ✓" : "Generate script") + '</button>' +
+      '<button type="button" class="small" data-load-topic="' + t.id + '">Load</button>' +
       '<button type="button" class="small danger" data-delete-topic="' + t.id + '">Delete</button></div></div>';
   }).join("");
 }
@@ -1481,10 +1887,12 @@ function saveTopic(){
   var verifyStatus = realRows >= 1 ? "verified"
     : ((state.verify||{})[PC.titleKey(draft.title)]||{}).status || "unverified";
   if (verifyStatus === "verified" && typeof markVerify === "function") markVerify(draft.title, "verified");
+  var prior = state.savedTopics.filter(function(t){ return t.id === loadedTopicId; })[0];
   var record = {
     id: loadedTopicId || uid(), draft:draft, checklist:collectChecklist(),
     selection:Object.assign({}, state.selection),
     score:res.total, verdict:res.verdict, verifyStatus:verifyStatus,
+    script: prior && prior.script ? prior.script : undefined,
     savedAt:new Date().toISOString().slice(0,10)
   };
   var i = state.savedTopics.findIndex(function(t){ return t.id === record.id; });
@@ -1740,6 +2148,12 @@ $("btnGoPackage").addEventListener("click", function(){
   generated = generatePackage(collectDraft()); renderPackage(); showTab("package");
 });
 $("btnBackScore").addEventListener("click", function(){ showTab("score"); updateScore(); });
+$("btnScriptScore").addEventListener("click", function(){
+  var d = collectDraft();
+  openScript(PC.normalizeScriptTopic({ draft:d, selection:state.selection }),
+    { kind:"score", id:loadedTopicId, scanIndex:null });
+  generateScript("generate");
+});
 
 /* ---------- events: SCORE ---------- */
 document.querySelectorAll("#tab-score input, #tab-score textarea, #tab-score select").forEach(function(el){
@@ -1762,6 +2176,21 @@ $("starterList").addEventListener("click", function(ev){
   if (b) loadStarter(parseInt(b.getAttribute("data-starter"),10));
 });
 $("savedList").addEventListener("click", function(ev){
+  var scr = ev.target.closest("[data-script-topic]");
+  if (scr){
+    var st = state.savedTopics.filter(function(x){ return x.id === scr.getAttribute("data-script-topic"); })[0];
+    if (st){
+      if (st.script && st.script.text){
+        state.scriptDraft = { topic:PC.normalizeScriptTopic(st), minutes:st.script.minutes || 6,
+          text:st.script.text, marketing:st.script.marketing || [],
+          mode:st.script.mode || "ai", skeleton:!!st.script.skeleton };
+        persist();
+      }
+      openScript(PC.normalizeScriptTopic(st), { kind:"saved", id:st.id, scanIndex:null });
+      if (!(st.script && st.script.text)) generateScript("generate");
+    }
+    return;
+  }
   var load = ev.target.closest("[data-load-topic]");
   var del = ev.target.closest("[data-delete-topic]");
   if (load){
@@ -1770,7 +2199,14 @@ $("savedList").addEventListener("click", function(ev){
       fillDraft(t.draft); fillChecklist(t.checklist);
       state.selection = Object.assign({title:"",thumb:"",hook:""}, t.selection);
       loadedTopicId = t.id; generated = generatePackage(t.draft); renderPackage(); updateScore();
-      $("saveMsg").textContent = "Loaded “" + (t.draft.title||"") + "” with its package picks.";
+      if (t.script && t.script.text){
+        state.scriptDraft = { topic:PC.normalizeScriptTopic(t), minutes:t.script.minutes || 6,
+          text:t.script.text, marketing:t.script.marketing || [],
+          mode:t.script.mode || "ai", skeleton:!!t.script.skeleton };
+        persist(); renderScriptPanel();
+      }
+      $("saveMsg").textContent = "Loaded “" + (t.draft.title||"") + "” with its package picks" +
+        (t.script && t.script.text ? " and saved script (SCAN tab → script panel)." : ".");
       window.scrollTo({ top:0, behavior:"smooth" });
     }
   }
@@ -1874,6 +2310,7 @@ $("importFile").addEventListener("change", function(ev){
       var keepKey = state.ai && state.ai.apiKey;
       state = Object.assign(defaultState(), parsed);
       if (keepKey && state.ai && !state.ai.apiKey) state.ai.apiKey = keepKey;
+      migrateState();
       loadedTopicId = null; generated = null;
       persist(); initFromState();
       $("saveMsg").textContent = "Imported. Topics, logs, calibration and weights restored.";
@@ -1892,8 +2329,12 @@ $("btnReset").addEventListener("click", function(){
     setTimeout(function(){ resetArmed = false; $("btnReset").textContent = "Reset to demo"; }, 4000);
     return;
   }
-  var keepAi = state.ai;
-  state = defaultState(); if (keepAi) state.ai = keepAi;
+  var keepAi = state.ai, keepBook = state.book, keepChannel = state.channel;
+  state = defaultState();
+  if (keepAi) state.ai = keepAi;
+  if (keepBook) state.book = keepBook;
+  if (keepChannel) state.channel = keepChannel;
+  migrateState();
   loadedTopicId = null; generated = null; editingLogId = null;
   persist(); initFromState();
   $("btnReset").textContent = "Reset to demo"; resetArmed = false;
@@ -2022,15 +2463,16 @@ function autocompleteOnce(stem){
   });
 }
 function fetchAutocomplete(){
-  var stems = ["how to stop being a normie","why do i feel fake","max stirner","you owe nothing",
-    "why do i perform","ai companion","therapy culture","nietzsche truth"];
+  var stems = ["how to stop being a normie","why do i feel fake around people","max stirner spooks",
+    "you owe nothing to anyone","why do i perform my life","ai companion never says no",
+    "therapy culture","nietzsche truth","the mask you wear","why do i care what people think"];
   return Promise.all(stems.map(autocompleteOnce)).then(function(all){
     var seen = {}, out = [];
     all.forEach(function(list){ list.forEach(function(p){
       var k = p.toLowerCase();
-      if (!seen[k] && out.length < 40){ seen[k]=1; out.push(p); }
+      if (!seen[k]){ seen[k]=1; out.push(p); }
     }); });
-    return out;
+    return PC.rankPhrases(out).slice(0, 40);
   }).catch(function(){ return []; });
 }
 
@@ -2043,18 +2485,33 @@ function aiErrorMessage(status, provider){
     return "That model doesn't exist any more (404) — free models rotate. Pick another from the dropdown or paste a current one.";
   return "AI call failed (" + status + "). Try again, switch model, or scan offline.";
 }
-function callAI(prompt){
+function callAI(prompt, opts){
+  opts = opts || {};
   var ai = state.ai || {};
+  var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var timer = controller ? setTimeout(function(){ controller.abort(); }, opts.timeoutMs || 75000) : null;
+  function done(){ if (timer) clearTimeout(timer); }
+  function timed(promise){
+    return promise.then(function(v){ done(); return v; }).catch(function(err){
+      done();
+      if (err && err.name === "AbortError")
+        throw new Error("AI timed out after " + Math.round((opts.timeoutMs||75000)/1000) +
+          "s. Free tiers stall — try again, switch model, or go offline.");
+      throw err;
+    });
+  }
   if (ai.provider === "gemini"){
     var model = ai.geminiModel || "gemini-2.0-flash";
-    return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+    return timed(fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
       method:"POST",
+      signal:controller ? controller.signal : undefined,
       headers:{ "Content-Type":"application/json", "x-goog-api-key":ai.apiKey },
       body:JSON.stringify({
         contents:[{ parts:[{ text:prompt }] }],
-        generationConfig:{ temperature:0.9, maxOutputTokens:8192 }
+        generationConfig:{ temperature:(opts.temperature != null ? opts.temperature : 0.9),
+          maxOutputTokens:(opts.maxOutputTokens || 8192) }
       })
-    }).then(function(r){
+    })).then(function(r){
       if (!r.ok) throw new Error(aiErrorMessage(r.status, "Gemini"));
       return r.json();
     }).then(function(j){
@@ -2065,13 +2522,16 @@ function callAI(prompt){
     });
   }
   var orModel = ai.orCustom || ai.orModel || "deepseek/deepseek-chat-v3-0324:free";
-  return fetch("https://openrouter.ai/api/v1/chat/completions", {
+  return timed(fetch("https://openrouter.ai/api/v1/chat/completions", {
     method:"POST",
+    signal:controller ? controller.signal : undefined,
     headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + ai.apiKey,
       "HTTP-Referer":location.href, "X-Title":"Purple Cow" },
-    body:JSON.stringify({ model:orModel, temperature:0.9,
+    body:JSON.stringify({ model:orModel,
+      temperature:(opts.temperature != null ? opts.temperature : 0.9),
+      max_tokens:(opts.maxOutputTokens || 8192),
       messages:[{ role:"user", content:prompt }] })
-  }).then(function(r){
+  })).then(function(r){
     if (!r.ok) throw new Error(aiErrorMessage(r.status, "OpenRouter"));
     return r.json();
   }).then(function(j){
@@ -2097,7 +2557,7 @@ function runScan(){
     ctx.autocompletePhrases = phrases;
     setStep("demand","done"); setStep("generate","doing");
     $("scanPhrases").innerHTML = phrases.length
-      ? '<div class="note"><b>Live search phrases found (' + phrases.length + '):</b> ' +
+      ? '<div class="note"><b>Live search phrases found (' + phrases.length + ', identity-lane first):</b> ' +
         phrases.slice(0,14).map(esc).join(" · ") + (phrases.length>14?" …":"") + "</div>"
       : '<div class="note warnbox">Autocomplete unreachable (blocked/offline) — scanning without live phrases. Demand labels stay honest: unverified.</div>';
     var ai = state.ai || {};
@@ -2127,14 +2587,14 @@ function runScan(){
     state.scanHistory.unshift({
       date:new Date().toISOString().slice(0,16).replace("T"," "),
       provider:gen.provider,
-      topScore:scanRanked.length ? scanRanked[0].score : 0,
+      topScore:scanRanked.length ? scanRanked[0].rawScore : 0,
       topTitle:scanRanked.length ? scanRanked[0].candidate.title : "",
       count:scanRanked.length, sends:[]
     });
     state.scanHistory = state.scanHistory.slice(0,20);
     persist(); renderScanResults(out.dropped); renderScanHistory();
     scanStatus("<b>Scan done — " + scanRanked.length + " highest-probability candidates</b> via " + esc(gen.provider) +
-      ". Every score is <b>PROVISIONAL (cap 79)</b> until real competitor numbers replace the estimates. Top pick first. Verify before you record." +
+      ". <b>Raw score is the ranking</b>; provisional is capped at 79 until real competitor numbers replace the estimates. Top pick first. Generate the script, verify before you record." +
       (out.dropped.length ? "<br>Deduped out: " + out.dropped.map(function(d){ return esc(d.title); }).join(" · ") : ""));
   }).catch(function(err){
     scanStatus("<b>Scan broke:</b> " + esc(err && err.message || err) + " — try again; offline mode needs nothing.", true);
@@ -2181,11 +2641,11 @@ function renderScanResults(dropped){
       '<div class="row" style="justify-content:space-between">' +
       '<span class="chip">#' + r.rank + (i===0?" · TOP PICK":"") + '</span>' + verifyBadge(c.title) + "</div>" +
       '<div class="score-hero" style="margin-top:8px"><div class="big-score" style="font-size:52px">' +
-      Math.round(r.score) + "<small>/100</small></div>" +
+      r.rawScore + "<small> raw</small></div>" +
       '<div><div class="verdict" style="font-size:17px">' + esc(r.verdict) + "</div>" +
-      '<span class="badge warn">PROVISIONAL — verify evidence</span>' +
+      '<span class="badge warn">' + Math.round(r.score) + " PROVISIONAL (raw " + r.rawScore + ") — verify evidence</span>" +
       (r.cappedAt79 ? ' <span class="badge cap">CAPPED AT 79</span>' : "") +
-      '<p class="sub" style="margin:6px 0 0">Raw ' + r.rawScore + " before the provisional cap" +
+      '<p class="sub" style="margin:6px 0 0">Ranked by raw score · provisional ' + Math.round(r.score) + "/100 until real numbers replace estimates" +
       (r.adjustments.length ? " · " + r.adjustments.map(function(a){ return esc(a.label) + " (" + (a.points>0?"+":"") + a.points + ")"; }).join(" · ") : "") +
       "</p></div></div>" +
       '<h3 style="margin:10px 0 2px">' + esc(c.title) + "</h3>" +
@@ -2200,6 +2660,7 @@ function renderScanResults(dropped){
         return Number(e.views).toLocaleString("en-GB") + " views / " + Number(e.subs).toLocaleString("en-GB") + " subs / " + e.ageDays + "d";
       }).join(" · ") + "</p>" +
       '<div class="row">' +
+      '<button type="button" class="primary" data-scan="script" data-i="' + i + '" style="flex:1 1 100%;min-height:52px">GENERATE SCRIPT (&lt;8 min + book placements)</button>' +
       '<button type="button" class="primary small" data-scan="bob" data-i="' + i + '">Send to Bob in chat</button>' +
       '<a class="btn small" target="_blank" rel="noopener" href="' + ytURL(stem) + '">Verify on YouTube ↗</a>' +
       '<button type="button" class="small" data-scan="load" data-i="' + i + '">Load into SCORE</button>' +
@@ -2225,7 +2686,7 @@ function renderScanHistory(){
   var h = state.scanHistory || [];
   if (!h.length){ el.innerHTML = '<p class="sub">No scans yet. Hit the big button.</p>'; return; }
   el.innerHTML = h.map(function(s){
-    return '<div class="list-item"><div class="t">' + esc(s.date) + " · top " + Math.round(s.topScore) + "/100</div>" +
+    return '<div class="list-item"><div class="t">' + esc(s.date) + " · top raw " + s.topScore +
       '<div class="m">' + esc(s.provider) + " · " + s.count + " candidates · top: " + esc(s.topTitle) +
       (s.sends && s.sends.length ? "<br>Sent to Bob: " + s.sends.map(function(x){ return esc(x.title) + " (" + esc(x.at) + ")"; }).join(" · ") : "") +
       "</div></div>";
@@ -2256,20 +2717,29 @@ function loadScanCandidate(i){
     "/100. Competitor rows are ESTIMATES — replace all three with real videos you find, then Save. Real rows lift the cap and mark it VERIFIED.";
   window.scrollTo({ top:0, behavior:"smooth" });
 }
-function saveScanCandidate(i){
-  var r = scanRanked[i]; if (!r) return;
+function saveScanCandidate(i, silent){
+  var r = scanRanked[i]; if (!r) return null;
   var draft = candidateDraft(r);
+  var existing = state.savedTopics.filter(function(t){
+    return PC.titleKey(t.draft.title) === PC.titleKey(r.candidate.title); })[0];
   var record = {
-    id:uid(), draft:draft, checklist:PC.candidateChecklist(r.candidate),
+    id: existing ? existing.id : uid(), draft:draft, checklist:PC.candidateChecklist(r.candidate),
     selection:{ title:r.candidate.title, thumb:r.candidate.thumbnailText, hook:r.candidate.hook },
-    score:r.score, verdict:r.verdict + " (provisional)",
-    verifyStatus:((state.verify||{})[PC.titleKey(r.candidate.title)]||{}).status || "unverified",
+    score:r.score, verdict:r.verdict + " (provisional, raw " + r.rawScore + ")",
+    verifyStatus:((state.verify||{})[PC.titleKey(r.candidate.title)]||{}).status ||
+      (existing && existing.verifyStatus) || "unverified",
+    script: existing && existing.script ? existing.script : undefined,
     savedAt:new Date().toISOString().slice(0,10)
   };
-  state.savedTopics.push(record); persist(); renderSaved();
-  scanStatus("<b>Saved:</b> “" + esc(r.candidate.title) + "” at provisional " + Math.round(r.score) +
-    "/100. Find it in SCORE → Saved topics. Replace the estimate rows to verify it.");
-  window.scrollTo({ top:0, behavior:"smooth" });
+  if (existing) state.savedTopics[state.savedTopics.indexOf(existing)] = record;
+  else state.savedTopics.push(record);
+  persist(); renderSaved();
+  if (!silent){
+    scanStatus("<b>Saved:</b> “" + esc(r.candidate.title) + "” — raw " + r.rawScore +
+      ", provisional " + Math.round(r.score) + "/100. Find it in SCORE → Saved topics. Replace the estimate rows to verify it.");
+    showToast("Topic saved (raw " + r.rawScore + ").");
+  }
+  return record;
 }
 function copyText(text, doneMsg){
   function fallback(){
@@ -2278,14 +2748,15 @@ function copyText(text, doneMsg){
       ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
       document.body.appendChild(ta); ta.select();
       document.execCommand("copy"); ta.remove();
-      scanStatus("<b>" + esc(doneMsg) + "</b>");
+      showToast(doneMsg);
     } catch(e){
-      scanStatus("Copy failed on this browser — use Download packet .txt instead.", true);
+      showToast("Copy failed on this browser — use Download instead.", true);
+      scanStatus("Copy failed on this browser — use Download instead.", true);
     }
   }
   if (navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(function(){
-      scanStatus("<b>" + esc(doneMsg) + "</b>");
+      showToast(doneMsg);
     }).catch(fallback);
   } else fallback();
 }
@@ -2303,9 +2774,9 @@ function sendToBob(i){
     scanStatus("<b>Packet copied.</b> Paste it into Bob's chat: " +
       '<a class="btn small primary" target="_blank" rel="noopener" href="https://muse.ai">Open Muse ↗</a>' +
       "<br>Bob out of limits / no reply? Use the fallback panel on the card — verify it yourself or paste the prompt into another free AI.");
+    showToast("Packet copied — paste it into Bob's chat.");
     markVerify(r.candidate.title, "sent-to-bob");
     renderScanResults();
-    window.scrollTo({ top:0, behavior:"smooth" });
   }
   if (navigator.share){
     navigator.share({ title:"Purple Cow verify: " + r.candidate.title, text:packet })
@@ -2313,9 +2784,16 @@ function sendToBob(i){
         markVerify(r.candidate.title, "sent-to-bob");
         renderScanResults();
         scanStatus("<b>Shared.</b> If you picked the Muse app, the packet is in Bob's chat — he'll verify real numbers and reply ship/kill. No reply? Fallback panel on the card.");
-        window.scrollTo({ top:0, behavior:"smooth" });
+        showToast("Shared to Bob.");
       })
-      .catch(function(){ copiedRoute(); });
+      .catch(function(err){
+        if (err && err.name === "AbortError"){
+          scanStatus("Share cancelled — nothing sent, nothing marked. Tap again when ready.");
+          showToast("Share cancelled — nothing sent.", true);
+          return;
+        }
+        copiedRoute();
+      });
   } else copiedRoute();
 }
 function sharePacket(i){
@@ -2345,7 +2823,12 @@ $("scanResults").addEventListener("click", function(ev){
   if (!b) return;
   var i = parseInt(b.getAttribute("data-i"),10), act = b.getAttribute("data-scan");
   var r = scanRanked[i]; if (!r) return;
-  if (act === "load") loadScanCandidate(i);
+  if (act === "script"){
+    openScript(PC.normalizeScriptTopic(r.candidate),
+      { kind:"scan", id:null, scanIndex:i });
+    generateScript("generate");
+  }
+  else if (act === "load") loadScanCandidate(i);
   else if (act === "save") saveScanCandidate(i);
   else if (act === "bob") sendToBob(i);
   else if (act === "share") sharePacket(i);
@@ -2363,6 +2846,336 @@ document.querySelectorAll("#channelPanel input, #channelPanel textarea").forEach
   el.addEventListener("input", function(){ state.channel = channelFromUI(); persist(); });
 });
 
+
+/* ================= v8 SCRIPT + BOOK UI ================= */
+var scriptTopic = null;
+var scriptSource = { kind:"score", id:null, scanIndex:null };
+var scriptBusy = false;
+
+function showToast(msg, warn){
+  var el = $("toast"); if (!el) return;
+  el.textContent = msg;
+  el.className = "toast" + (warn ? " warnbox" : "");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(function(){ el.className = "toast hidden"; }, 5200);
+}
+function fillBookUI(){
+  var b = PC.normalizeBook(state.book);
+  $("bookTitle").value = b.title; $("bookSubtitle").value = b.subtitle;
+  $("bookPrice").value = b.price; $("bookLink").value = b.link;
+}
+function readBookUI(){
+  state.book = PC.normalizeBook({
+    title:$("bookTitle").value, subtitle:$("bookSubtitle").value,
+    price:$("bookPrice").value, link:$("bookLink").value
+  });
+  persist();
+  return state.book;
+}
+function scriptMinutesUI(){
+  var m = state.scriptDraft && state.scriptDraft.minutes;
+  return PC.scriptMinutes(m || 6);
+}
+function syncScriptMinuteButtons(){
+  var m = scriptMinutesUI();
+  document.querySelectorAll("[data-script-min]").forEach(function(b){
+    var on = parseInt(b.getAttribute("data-script-min"),10) === m;
+    b.classList.toggle("primary", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+function scriptStatus(html, warn){
+  $("scriptStatus").innerHTML = html
+    ? '<div class="note' + (warn ? " warnbox" : "") + '">' + html + "</div>" : "";
+}
+function currentScriptTopic(){
+  if (scriptTopic && scriptTopic.title) return scriptTopic;
+  var d = collectDraft();
+  return PC.normalizeScriptTopic({ draft:d, selection:state.selection });
+}
+function renderPlacements(marketing){
+  if (!marketing || !marketing.length){
+    $("placementList").innerHTML = '<p class="sub">Generated with the script: in-script bridge, end CTA, pinned comment, description block, community post.</p>';
+    return;
+  }
+  $("placementList").innerHTML = marketing.map(function(p,i){
+    return '<div class="placement"><div class="row" style="justify-content:space-between">' +
+      "<b>" + esc(p.label) + '</b>' +
+      '<button type="button" class="small" data-copy-placement="' + i + '">Copy</button></div>' +
+      '<textarea readonly aria-label="' + esc(p.label) + '">' + esc(p.text) + "</textarea></div>";
+  }).join("");
+}
+function updateScriptMeta(){
+  var text = $("scriptText").value || "";
+  var minutes = scriptMinutesUI();
+  var budget = PC.scriptBudget(minutes);
+  var words = PC.countWords(text);
+  var seconds = PC.estimateSeconds(words);
+  var draft = state.scriptDraft || {};
+  var badges = "";
+  if (!text.trim()){
+    $("scriptMeta").innerHTML = '<p class="sub">Budget: <b>' + budget + " words ≈ " +
+      PC.fmtDuration(minutes*60) + "</b> at 145 wpm. Hard cap under 8:00 (max ~1,150 words).</p>";
+    return { words:0, seconds:0, budget:budget, minutes:minutes };
+  }
+  if (draft.skeleton)
+    badges += '<span class="badge warn">SKELETON — flesh out to ~' + budget + " words</span> ";
+  else if (draft.mode === "ai")
+    badges += '<span class="badge good">AI SCRIPT</span> ';
+  if (draft.autoTrimmed) badges += '<span class="badge">AUTO-TRIMMED ONCE</span> ';
+  if (seconds >= 480) badges += '<span class="badge cap">OVER 8:00 — TIGHTEN BEFORE RECORDING</span>';
+  else if (words > Math.round(budget*1.08)) badges += '<span class="badge warn">OVER ' + minutes + '-MIN BUDGET — tighten or accept ~' + PC.fmtDuration(seconds) + "</span>";
+  else badges += '<span class="badge good">UNDER 8:00 ✓</span>';
+  $("scriptMeta").innerHTML = '<div class="kv">' +
+    '<div class="cell"><b>' + words.toLocaleString("en-GB") + "</b><span>spoken words (budget " + budget + ")</span></div>" +
+    '<div class="cell"><b>' + PC.fmtDuration(seconds) + "</b><span>estimated duration at 145 wpm</span></div></div>" +
+    "<div>" + badges + "</div>";
+  return { words:words, seconds:seconds, budget:budget, minutes:minutes };
+}
+function applyScriptResult(result, topic){
+  state.scriptDraft = {
+    topic:topic, minutes:result.minutes, text:result.script,
+    marketing:result.marketing, mode:result.mode || "ai",
+    skeleton:!!result.skeleton, autoTrimmed:!!result.autoTrimmed,
+    words:result.words, seconds:result.seconds,
+    savedAt:new Date().toISOString().slice(0,16).replace("T"," ")
+  };
+  persist();
+  $("scriptForTitle").textContent = topic.title || "Current SCORE topic";
+  $("scriptText").value = result.script;
+  renderPlacements(result.marketing);
+  syncScriptMinuteButtons();
+  updateScriptMeta();
+}
+function renderScriptPanel(){
+  var draft = state.scriptDraft || {};
+  if (draft.topic && draft.topic.title){
+    scriptTopic = PC.normalizeScriptTopic(draft.topic);
+    $("scriptForTitle").textContent = scriptTopic.title;
+  }
+  if (draft.text){
+    $("scriptText").value = draft.text;
+    renderPlacements(draft.marketing);
+  }
+  syncScriptMinuteButtons();
+  updateScriptMeta();
+}
+function openScript(topic, source){
+  scriptTopic = PC.normalizeScriptTopic(topic);
+  scriptSource = source || { kind:"score", id:null, scanIndex:null };
+  $("scriptForTitle").textContent = scriptTopic.title || "Current SCORE topic";
+  var draft = state.scriptDraft || {};
+  if (draft.text && draft.topic &&
+      PC.titleKey(draft.topic.title) === PC.titleKey(scriptTopic.title)){
+    renderScriptPanel();
+    scriptStatus("<b>Saved script loaded</b> for “" + esc(scriptTopic.title) +
+      "”. Regenerate, tighten, expand, copy, or save it with the topic.");
+  } else {
+    $("scriptText").value = "";
+    renderPlacements(null);
+    scriptStatus("Ready: <b>" + esc(scriptTopic.title || "untitled topic") + "</b>. Pick a length, tap GENERATE SCRIPT.");
+    updateScriptMeta();
+  }
+  showTab("scan");
+  setTimeout(function(){
+    $("scriptCard").scrollIntoView({ behavior:"smooth", block:"start" });
+  }, 60);
+}
+function setScriptBusy(busy, label){
+  scriptBusy = busy;
+  ["btnGenScript","btnScriptRegen","btnScriptTighten","btnScriptExpand"].forEach(function(id){
+    $(id).disabled = busy;
+  });
+  $("btnGenScript").textContent = busy ? (label || "GENERATING…") : "GENERATE SCRIPT";
+}
+function generateScript(mode){
+  if (scriptBusy) return;
+  mode = mode || "generate";
+  var topic = currentScriptTopic();
+  if (!topic.title){
+    scriptStatus("<b>Give the topic a title first</b> — in SCORE, or tap Generate script on a scan card.", true);
+    showToast("Title first — then script.", true);
+    return;
+  }
+  var minutes = scriptMinutesUI();
+  var book = readBookUI();
+  var ai = state.ai || {};
+  var useAI = ai.provider !== "offline" && !!ai.apiKey;
+  var existing = $("scriptText").value || "";
+  setScriptBusy(true, mode === "tighten" ? "TIGHTENING…" : mode === "expand" ? "EXPANDING…" : "GENERATING…");
+  scriptStatus(useAI
+    ? "<b>Generating " + minutes + "-minute script with " + esc(ai.provider) + "…</b> Ezra voice, mechanism by 1:00, book bridge at ~40%, hard cap under 8:00."
+    : "<b>Offline mode:</b> building a labelled skeleton (structure + prompts + book placements). Paste a free AI key in settings for a full script.");
+  function finish(result, note){
+    applyScriptResult(result, topic);
+    setScriptBusy(false);
+    scriptStatus(note);
+    showToast(result.skeleton ? "Skeleton ready — flesh it out." :
+      "Script ready: " + result.words + " words ≈ " + result.duration + ".",
+      result.over8);
+  }
+  function offline(note){
+    var m = minutes;
+    if (mode === "tighten") m = Math.max(5, minutes - 1);
+    if (mode === "expand") m = Math.min(7, minutes + 1);
+    state.scriptDraft = state.scriptDraft || {};
+    state.scriptDraft.minutes = m;
+    var result = PC.offlineScriptSkeleton(topic, m, book);
+    finish(result, note || ("<b>Skeleton ready (" + m + " min target).</b> Beats, re-hooks and book placements are in place — flesh out each WRITE prompt in your voice. Target ~" +
+      result.budget + " spoken words, under 8:00."));
+  }
+  if (!useAI){ offline(); return; }
+  var promise;
+  if ((mode === "tighten" || mode === "expand") && existing.trim()){
+    var wordsNow = PC.countWords(existing);
+    var target = mode === "tighten"
+      ? (wordsNow > PC.scriptBudget(minutes) ? PC.scriptBudget(minutes)
+         : Math.max(600, Math.round(wordsNow * 0.85)))
+      : Math.min(1100, Math.max(PC.scriptBudget(minutes), Math.round(wordsNow * 1.15)));
+    promise = callAI(PC.buildScriptRevisionPrompt(existing, topic, target, mode, book),
+      { temperature:0.7, maxOutputTokens:4096 }).then(function(raw){
+        var out = PC.assembleScript(raw, topic, minutes, book);
+        out.mode = "ai"; out.autoTrimmed = false;
+        return out;
+      });
+  } else {
+    promise = PC.scriptFromAI(function(p){
+      return callAI(p, { temperature:0.8, maxOutputTokens:4096 });
+    }, topic, minutes, book, channelFromUI());
+  }
+  promise.then(function(result){
+    var note = "<b>Script ready — " + result.words + " words ≈ " + result.duration +
+      "</b> (" + minutes + "-min budget " + result.budget + " words)." +
+      (result.autoTrimmed ? " First draft ran over budget, so it was auto-trimmed once." : "") +
+      (result.over8 ? " <b>Still over 8:00 — tap Tighten before recording.</b>"
+        : result.overBudget ? " Over the " + minutes + "-min budget but under 8:00 — Tighten if you want it exact."
+        : " Book bridge at ~40%, end CTA last, placements below ready to copy.");
+    finish(result, note);
+  }).catch(function(err){
+    offline("<b>AI script failed:</b> " + esc(err && err.message || err) +
+      "<br>Fallback skeleton below so you are never blocked — beats, re-hooks and book placements ready to flesh out.");
+  });
+}
+function ensureSavedRecordForScript(topic){
+  var key = PC.titleKey(topic.title);
+  var existing = null;
+  if (scriptSource.id)
+    existing = state.savedTopics.filter(function(t){ return t.id === scriptSource.id; })[0];
+  if (!existing && loadedTopicId)
+    existing = state.savedTopics.filter(function(t){ return t.id === loadedTopicId; })[0];
+  if (!existing)
+    existing = state.savedTopics.filter(function(t){
+      return PC.titleKey(t.draft.title) === key; })[0];
+  if (existing) return existing;
+  if (scriptSource.kind === "scan" && scriptSource.scanIndex != null && scanRanked[scriptSource.scanIndex])
+    return saveScanCandidate(scriptSource.scanIndex, true);
+  saveTopic();
+  return state.savedTopics.filter(function(t){
+    return PC.titleKey(t.draft.title) === key; })[0] || null;
+}
+function saveScriptWithTopic(){
+  var text = $("scriptText").value || "";
+  if (!text.trim()){
+    scriptStatus("<b>Generate a script first</b>, then save it with the topic.", true);
+    return;
+  }
+  var topic = currentScriptTopic();
+  var record = ensureSavedRecordForScript(topic);
+  if (!record){
+    scriptStatus("<b>Could not save:</b> give the topic a title in SCORE first.", true);
+    return;
+  }
+  var meta = updateScriptMeta();
+  record.script = {
+    text:text, minutes:meta.minutes, words:meta.words, seconds:meta.seconds,
+    marketing:(state.scriptDraft && state.scriptDraft.marketing) ||
+      PC.buildMarketing(topic, readBookUI()),
+    mode:(state.scriptDraft && state.scriptDraft.mode) || "ai",
+    skeleton:!!(state.scriptDraft && state.scriptDraft.skeleton),
+    savedAt:new Date().toISOString().slice(0,16).replace("T"," ")
+  };
+  scriptSource = { kind:"saved", id:record.id, scanIndex:null };
+  persist(); renderSaved();
+  scriptStatus("<b>Saved with topic</b> “" + esc(record.draft.title) + "” — " +
+    meta.words + " words ≈ " + PC.fmtDuration(meta.seconds) +
+    ". Find it in SCORE → Saved topics → Script.");
+  showToast("Script saved with topic.");
+}
+function downloadScript(){
+  var text = $("scriptText").value || "";
+  if (!text.trim()){
+    scriptStatus("<b>Generate a script first</b>, then download it.", true);
+    return;
+  }
+  var topic = currentScriptTopic();
+  var marketing = (state.scriptDraft && state.scriptDraft.marketing) ||
+    PC.buildMarketing(topic, readBookUI());
+  var meta = updateScriptMeta();
+  var full = topic.title + "\n" + meta.words + " spoken words ≈ " +
+    PC.fmtDuration(meta.seconds) + " at 145 wpm (budget " + meta.budget + ")\n\n" +
+    text + "\n\n================ BOOK PLACEMENTS ================\n\n" +
+    marketing.map(function(p){ return "--- " + p.label + " ---\n" + p.text; }).join("\n\n") + "\n";
+  try {
+    var blob = new Blob([full], { type:"text/plain" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ezra-script-" + (PC.titleKey(topic.title).replace(/\s+/g,"-").slice(0,40) || "topic") + ".txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    showToast("Script .txt downloading.");
+  } catch(e){
+    scriptStatus("Download failed on this browser — use Copy script instead.", true);
+  }
+}
+document.querySelectorAll("[data-script-min]").forEach(function(b){
+  b.addEventListener("click", function(){
+    state.scriptDraft = state.scriptDraft || {};
+    state.scriptDraft.minutes = parseInt(b.getAttribute("data-script-min"),10);
+    persist(); syncScriptMinuteButtons(); updateScriptMeta();
+  });
+});
+$("btnGenScript").addEventListener("click", function(){ generateScript("generate"); });
+$("btnScriptRegen").addEventListener("click", function(){ generateScript("generate"); });
+$("btnScriptTighten").addEventListener("click", function(){ generateScript("tighten"); });
+$("btnScriptExpand").addEventListener("click", function(){ generateScript("expand"); });
+$("btnCopyScript").addEventListener("click", function(){
+  var text = $("scriptText").value || "";
+  if (!text.trim()){ scriptStatus("<b>Generate a script first</b>, then copy it.", true); return; }
+  copyText(text, "Script copied — paste it where you record from.");
+});
+$("btnDownloadScript").addEventListener("click", downloadScript);
+$("btnSaveScript").addEventListener("click", saveScriptWithTopic);
+$("scriptText").addEventListener("input", function(){
+  state.scriptDraft = state.scriptDraft || {};
+  state.scriptDraft.text = $("scriptText").value;
+  state.scriptDraft.topic = currentScriptTopic();
+  state.scriptDraft.words = PC.countWords(state.scriptDraft.text);
+  persist(); updateScriptMeta();
+});
+$("placementList").addEventListener("click", function(ev){
+  var b = ev.target.closest("[data-copy-placement]");
+  if (!b) return;
+  var marketing = (state.scriptDraft && state.scriptDraft.marketing) || [];
+  var p = marketing[parseInt(b.getAttribute("data-copy-placement"),10)];
+  if (p) copyText(p.text, p.label + " copied.");
+});
+["bookTitle","bookSubtitle","bookPrice","bookLink"].forEach(function(id){
+  $(id).addEventListener("input", function(){
+    var oldLink = PC.bookLink(state.book);
+    var book = readBookUI();
+    var newLink = PC.bookLink(book);
+    if (state.scriptDraft && state.scriptDraft.text && oldLink !== newLink){
+      state.scriptDraft.text = state.scriptDraft.text.split(oldLink).join(newLink);
+      $("scriptText").value = state.scriptDraft.text;
+    }
+    if (state.scriptDraft && state.scriptDraft.topic){
+      state.scriptDraft.marketing = PC.buildMarketing(state.scriptDraft.topic, book);
+      renderPlacements(state.scriptDraft.marketing);
+    }
+    persist();
+  });
+});
+
 /* ---------- init ---------- */
 function initFromState(){
   fillDraft(state.draft);
@@ -2373,8 +3186,9 @@ function initFromState(){
   });
   if (state.calibrate.length) fillCalForm(state.calibrate[0]);
   generated = generatePackage(collectDraft());
-  fillAiUI(); fillChannelUI(state.channel); renderScanHistory();
+  fillAiUI(); fillChannelUI(state.channel); fillBookUI(); renderScanHistory();
   renderPackage(); renderSaved(); renderLogs(); renderCalibrate(); updateScore();
+  renderScriptPanel();
 }
 initFromState();
 })();
