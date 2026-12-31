@@ -76,7 +76,7 @@
       <div class="w-3 h-3 rounded-sm bg-violetmain shadow-[0_0_12px_rgba(124,58,237,0.8)] shrink-0"></div>
       <div class="min-w-0">
         <div class="font-mono font-bold text-xs tracking-widest text-white leading-none truncate">PROJECT: PURPLE COW</div>
-        <div class="text-[10px] font-mono text-zinc-400 mt-0.5 truncate">@ezraphilosophy • Live Only v5 · £0</div>
+        <div class="text-[10px] font-mono text-zinc-400 mt-0.5 truncate">@ezraphilosophy • Winner Pattern v5.1 · £0</div>
       </div>
     </div>
     <button id="header-mode-badge" class="shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono border transition-colors"></button>
@@ -138,22 +138,12 @@
     ];
 
     const VOID_POLES_A = [
-      "Winnicott's False Self",
-      "Freud's Moral Masochism",
-      "Reichian Character Armor",
-      "Lacanian Mirror Stage",
-      "Jungian Shadow Projection",
-      "Nietzsche's Debt-Resentment",
-      "Klein's Paranoid-Schizoid Split",
-      "Bion's Beta-Element Evacuation",
-      "Fromm's Necrophilous Character",
-      "Kohut's Narcissistic Rage",
-      "Bollas's Normotic Illness",
-      "Girard's Mimetic Scapegoat",
-      "Adorno's Authoritarian Personality",
-      "Laing's Ontological Insecurity",
-      "Fairbairn's Anti-Libidinal Ego",
-      "Kernberg's Borderline Organization"
+      "Max Stirner", "Nietzsche's Genealogy of Morality", "Foucault's History of Madness",
+      "David Hume on the Self", "Schopenhauer on the Will", "Camus' The Stranger",
+      "Karl Marx on Alienation", "Ernest Becker's Denial of Death", "Freud's False Self",
+      "Jungian Shadow", "Lacan's Mirror Stage", "Winnicott's False Self",
+      "Reichian Character Armor", "Girard's Mimetic Desire", "Holism Explained",
+      "The Philosophy of Normies"
     ];
 
     const VOID_POLES_B = [
@@ -174,6 +164,69 @@
       "Replaying Conversations That Never Happened",
       "Why Praise Feels Like a Trap"
     ];
+
+    // ── EZRA WINNER PATTERN (Studio-verified 31 Dec 2026) ───────────────────
+    // 14/15 top videos name a thinker/work/concept; 10/15 say "Explained".
+    // 0/10 recent "Why You..." hooks do (CTR 0.6-2.5% vs winners 4.5-15.3%).
+    const BOOK_LINK = 'https://personas8.gumroad.com/l/spook-audit';
+    const EZRA_WINNERS = [
+      { title: 'The philosophy of normies', views: 39509, ctr: 4.7 },
+      { title: 'Max Stirner Explained', views: 19826, ctr: 6.2 },
+      { title: 'Why You Owe Nothing to Anyone - Max Stirner', views: 18138, ctr: 6.3 },
+      { title: "Nietzsche's Critique of Truth Explained", views: 12556, ctr: 9.6 },
+      { title: 'Holism (Philosophy) Explained', views: 9342, ctr: 15.3 },
+      { title: 'The Psychology of Stalking', views: 8715, ctr: 7.1 },
+      { title: 'David Hume - A Treatise of Human Nature Explained', views: 6569, ctr: 9.0 },
+      { title: 'Schopenhauer on Orgasms', views: 6131, ctr: 5.1 },
+      { title: "Foucault's History of Madness Explained", views: 4896, ctr: 6.9 },
+      { title: 'AI Companions Reveal Something Disturbing About Human Nature', views: 1637, ctr: 5.1 }
+    ];
+    const NAMED_SUBJECTS = ['stirner','nietzsche','foucault','hume','schopenhauer','camus','marx','becker','freud','jung','lacan','klein','fromm','winnicott','reich','girard','adorno','laing','kernberg','kohut','bion','fairbairn','bollas','holism','normie','stalking','genealogy of morality','history of madness','history of sexuality','the stranger','denial of death','treatise of human nature','alienation','shadow','false self','mirror stage','character armor','mimetic','spook','therapy culture','ai companions','ai girlfriends'];
+    const ACCUSATION_WORDS = ['you','your','never','always','lie','lying','fake','mask','lost','hate','owe','debt','perform','pretend','afraid','secretly','nobody','stop','wrong'];
+    function patternFit(item) {
+      const title = String(item.title || '');
+      const hay = (title + ' ' + (item.named_subject || '') + ' ' + (item.central_concept || item.collision_pair || '')).toLowerCase();
+      const named = NAMED_SUBJECTS.some(n => hay.includes(n)) || Boolean((item.named_subject || '').trim());
+      const structure = /explained|philosophy of|psychology of| - |—/.test(title.toLowerCase()) && named;
+      const stem = Boolean((item.search_stem || '').trim());
+      const accText = ((item.thumbnail_accusation || '') + ' ' + (item.hook_line || item.hook_seed || '')).toLowerCase();
+      const accusation = ACCUSATION_WORDS.some(w => accText.includes(w));
+      const thumb = Boolean((item.thumbnail_object || '').trim() && (item.thumbnail_accusation || '').trim());
+      const breakdown = {
+        named_subject: named ? 30 : 0,
+        search_stem: stem ? 20 : 0,
+        title_structure: structure ? 20 : 0,
+        accusation: accusation ? 20 : 0,
+        thumbnail_spec: thumb ? 10 : 0
+      };
+      let score = Object.values(breakdown).reduce((a, b) => a + b, 0);
+      const genericWhyYou = /^why you\b/i.test(title.trim()) && !named;
+      if (!named) score = Math.min(score, 49);       // hard cap: no named subject, no ship
+      if (genericWhyYou) score = Math.min(score, 39); // generic hook, proven loser
+      return { score, breakdown, named, genericWhyYou };
+    }
+    function applyPattern(item) {
+      const fit = patternFit(item);
+      item.pattern_fit = fit.score;
+      item.pattern_breakdown = fit.breakdown;
+      const base = Number(item.pca_score ?? item.void_score ?? fit.score);
+      const capped = Math.min(base, fit.named ? 99 : 49, fit.genericWhyYou ? 39 : 99);
+      if ('pca_score' in item || !('void_score' in item)) item.pca_score = capped;
+      if ('void_score' in item) item.void_score = capped;
+      return item;
+    }
+    function patternCardHtml(item) {
+      const b = item.pattern_breakdown || {};
+      const row = (label, val, max) => `<div class="flex justify-between"><span class="text-zinc-500">${label}</span><span class="text-zinc-200">${val ?? 0}/${max}</span></div>`;
+      return `<div class="bg-obsidian/70 border border-amber-400/25 rounded-xl p-3 space-y-1 text-[11px] font-mono">
+        <div class="flex justify-between"><span class="text-amber-400 uppercase">Winner Pattern Fit</span><span class="text-white font-bold">${item.pattern_fit ?? '—'}/100</span></div>
+        ${row('Named subject', b.named_subject, 30)}${row('Search stem', b.search_stem, 20)}${row('Title structure', b.title_structure, 20)}${row('Accusation', b.accusation, 20)}${row('Thumbnail spec', b.thumbnail_spec, 10)}
+        ${item.search_stem ? `<div class="pt-1 text-zinc-300">🔎 Search stem: <span class="text-emeraldmain">${escapeHtml(item.search_stem)}</span></div>` : ''}
+        ${item.thumbnail_accusation ? `<div class="text-zinc-300">🖼 Thumb: “${escapeHtml(item.thumbnail_accusation)}” · ${escapeHtml(item.thumbnail_object || '')} · bg ${escapeHtml(item.thumbnail_bg || 'rotate')} · mascot bottom-left pointing</div>` : ''}
+        ${item.hook_line ? `<div class="text-zinc-300 italic">Hook: “${escapeHtml(item.hook_line)}”</div>` : ''}
+        ${item.winner_comp ? `<div class="text-zinc-400">Pattern comp: ${escapeHtml(item.winner_comp)}</div>` : ''}
+      </div>`;
+    }
 
     // ── STATE ────────────────────────────────────────────────────────────────
     function migrateKeysFromOlderVersions() {
@@ -220,7 +273,7 @@
             voids: Array.isArray(parsed.voids) ? parsed.voids : [],
             voidSeedA: parsed.voidSeedA || '',
             voidSeedB: parsed.voidSeedB || '',
-            scriptTitle: parsed.scriptTitle || '',
+            scriptTitle: parsed.scriptTitle || '', scriptMins: parsed.scriptMins || 7,
             scriptConcept: parsed.scriptConcept || '',
             scriptText: parsed.scriptText || '',
             altTitles: Array.isArray(parsed.altTitles) ? parsed.altTitles : [],
@@ -239,7 +292,7 @@
         lastProvider: 'NONE',
         ideas: [], voids: [],
         voidSeedA: '', voidSeedB: '',
-        scriptTitle: '', scriptConcept: '', scriptText: '',
+        scriptTitle: '', scriptConcept: '', scriptText: '', scriptMins: 7,
         altTitles: [], altThumbs: [],
         logs: migrated.logs
       };
@@ -637,6 +690,7 @@
                   <p class="text-zinc-300 leading-relaxed">${escapeHtml(idea.original_insight)}</p>
                 </div>
                 <div class="text-xs text-zinc-300"><span class="font-mono text-[10px] text-emeraldmain uppercase">Why 1M Views:</span> ${escapeHtml(idea.why_1m)}</div>
+                ${patternCardHtml(idea)}
                 <div class="grid grid-cols-7 gap-1 text-center font-mono bg-obsidian/60 border border-hairline rounded-xl p-2">
                   <div><div class="text-[7px] text-zinc-500">NOV</div><div class="text-[10px] text-white">${escapeHtml(b.novelty ?? '—')}</div></div>
                   <div><div class="text-[7px] text-zinc-500">CUR</div><div class="text-[10px] text-white">${escapeHtml(b.curiosity ?? '—')}</div></div>
@@ -665,11 +719,11 @@
           ${needKeyBanner()}
           <div class="bg-card border border-hairline rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-mono uppercase tracking-widest text-violetsoft">PCA-∞ 1M Probability Engine</span>
+              <span class="text-[10px] font-mono uppercase tracking-widest text-violetsoft">PCA-∞ Winner Pattern Engine</span>
               <span class="text-[10px] font-mono text-zinc-400">Live · £0 · Auto-Fallback</span>
             </div>
             <h1 class="text-lg font-bold text-white leading-snug">Highest-Probability Purple Cow Topics</h1>
-            <p class="text-xs text-zinc-400 leading-relaxed">7-factor formula (Novelty × Curiosity × Emotion × Contrarian × Recognition × Share × Expansion). Only scores ≥ 88 ship. Rejects every generic psychology trope.</p>
+            <p class="text-xs text-zinc-400 leading-relaxed">Winner pattern enforced: named thinker/work/concept + search stem in every title (14/15 of Ezra's top videos). Generic “Why You…” hooks hard-capped at 39. Thumbnail = 3-word accusation, one giant object, mascot bottom-left pointing.</p>
             <button id="btn-scan-1m" class="w-full py-3.5 rounded-xl bg-violetmain hover:bg-violet-500 active:scale-[0.98] text-white font-mono font-bold text-xs tracking-wide shadow-[0_0_24px_rgba(124,58,237,0.35)] transition-all flex items-center justify-center gap-2">
               ${loading && loadingLabel === 'discover'
                 ? '<span class="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span><span>RUNNING PCA-∞ FORMULA...</span>'
@@ -696,6 +750,15 @@
           const prompt = `You are the PCA-∞ (Purple Cow Algorithm Infinity) engine for @ezraphilosophy — psychology, psychoanalysis, Freud, Jung, Melanie Klein, Nietzsche, Erich Fromm, character styles, defense mechanisms, philosophy, power, identity, reinvention.
 
 MISSION: Produce exactly 5 video topics with the absolute highest mathematical probability of reaching 1,000,000 views.
+
+WINNER PATTERN LAW (Studio-verified, non-negotiable):
+• 14/15 of Ezra's top videos name a thinker, canonical work or named concept in the title; 10/15 say "Explained". Recent generic "Why You..." hooks with no named subject got 0.6-2.5% CTR and died.
+• EVERY topic MUST name a searchable thinker/work/concept (Stirner, Nietzsche, Foucault, Hume, Schopenhauer, Camus, Marx, Becker, Freud, Jung, Lacan, Klein, Fromm, Winnicott, Reich, Girard, or a named concept like normies/holism/stalking/therapy culture).
+• Title MUST use a winner structure: "[Accusation hook] - [Thinker]" (template: "Why You Owe Nothing to Anyone - Max Stirner", 18,138 views), "[Thinker] Explained", "[Thinker]'s [Work/Idea] Explained", or "The Philosophy/Psychology of [Concept]".
+• search_stem = exact phrase people type into YouTube (e.g. "max stirner explained", "nietzsche genealogy of morality").
+• Thumbnail: viewer must feel accused and defensive. Max 3-word accusation that does NOT repeat the title, one giant object, rotating background colour, Ezra mascot small bottom-left pointing at the object.
+• hook_line accuses the viewer directly in one sentence.
+• winner_comp cites the closest Ezra winner (title + views) and why this fits the same pattern.
 
 ════════════════════════════════════════
 PCA-∞ FORMULA (you must compute and obey)
@@ -729,7 +792,14 @@ central_concept (string),
 original_insight (string — name the real mechanism),
 why_1m (string — one tight sentence),
 signals_used (string),
-thumbnail (string — 1 dominant visual + max 2 words).`;
+named_subject (string — thinker/work/concept in title),
+search_stem (string — exact YouTube search phrase),
+thumbnail_accusation (string — max 3 words, accuses viewer, never repeats title),
+thumbnail_object (string — one giant object),
+thumbnail_bg (string — background colour, rotate red/blue/green/amber),
+hook_line (string — one accusation sentence),
+winner_comp (string — closest Ezra winner + views + why same pattern),
+thumbnail (string — summary of thumbnail spec).`;
 
           const { text, provider } = await callAI({
             prompt,
@@ -742,7 +812,7 @@ thumbnail (string — 1 dominant visual + max 2 words).`;
           const parsed = extractJSON(text);
           if (!Array.isArray(parsed) || !parsed.length) throw new Error('AI did not return a JSON array');
           // Soft-filter low scores if model ignored threshold
-          state.ideas = parsed.filter(i => !i.pca_score || Number(i.pca_score) >= 80).slice(0, 5);
+          state.ideas = parsed.map(applyPattern).sort((a,b) => (b.pattern_fit||0)-(a.pattern_fit||0)).filter(i => i.pattern_fit >= 70).slice(0, 5);
           if (!state.ideas.length) state.ideas = parsed.slice(0, 5);
           saveState();
           showToast(`PCA-∞ ranked ${state.ideas.length} concepts via ${provider}`, 'success');
@@ -806,6 +876,7 @@ thumbnail (string — 1 dominant visual + max 2 words).`;
               ${v.why_empty ? `<div class="text-[11px] text-zinc-400"><span class="font-mono text-[10px] text-zinc-500 uppercase">Why Untouched:</span> ${escapeHtml(v.why_empty)}</div>` : ''}
               ${v.latent_demand ? `<div class="text-[11px] text-zinc-300"><span class="font-mono text-[10px] text-violetsoft uppercase">Latent 1M Demand:</span> ${escapeHtml(v.latent_demand)}</div>` : ''}
               <div class="text-xs text-zinc-300 italic border-l-2 border-emeraldmain/50 pl-3">"${escapeHtml(v.hook_seed)}"</div>
+              ${patternCardHtml(v)}
               <div class="flex items-center justify-between text-[10px] font-mono text-zinc-500">
                 <span>${escapeHtml(v.verified_by || 'Void Engine')}</span>
                 <button data-copy-hook="${idx}" class="text-zinc-300 hover:text-emeraldmain">Copy Hook</button>
@@ -828,10 +899,10 @@ thumbnail (string — 1 dominant visual + max 2 words).`;
               <span class="text-[10px] font-mono text-zinc-400">${state.voids.length ? `AVG VOID ${avgVoid}/100` : 'READY'}</span>
             </div>
             <h1 class="text-lg font-bold text-white leading-snug">Never-Heard Topics Built for 1M Views</h1>
-            <p class="text-xs text-zinc-400 leading-relaxed">Collides deep psychoanalysis with hyper-specific human micro-behaviors. Proves zero coverage + mass latent demand so the “never heard of it” topic still hits 1M.</p>
+            <p class="text-xs text-zinc-400 leading-relaxed">Pole A = named searchable thinker/work (goes in the title — winner pattern). Pole B = modern phenomenon. Accusation thumbnail, search stem, pattern-fit scored.</p>
 
             <div class="grid grid-cols-2 gap-2 pt-1">
-              <input id="void-pole-a" value="${escapeHtml(state.voidSeedA)}" placeholder="Pole A (e.g. Freud's Debt)" class="bg-obsidian border border-hairline focus:border-emeraldmain rounded-xl px-3 py-2 text-xs text-white outline-none" />
+              <input id="void-pole-a" value="${escapeHtml(state.voidSeedA)}" placeholder="Pole A: named thinker/work (e.g. Max Stirner)" class="bg-obsidian border border-hairline focus:border-emeraldmain rounded-xl px-3 py-2 text-xs text-white outline-none" />
               <input id="void-pole-b" value="${escapeHtml(state.voidSeedB)}" placeholder="Pole B (e.g. 3 PM burnout)" class="bg-obsidian border border-hairline focus:border-emeraldmain rounded-xl px-3 py-2 text-xs text-white outline-none" />
             </div>
 
@@ -886,6 +957,7 @@ thumbnail (string — 1 dominant visual + max 2 words).`;
           const prompt = `You are the VOID-1M Empty Hole Finder for @ezraphilosophy.
 
 YOUR ONLY JOB: Invent 3 UNBELIEVABLE, MIND-BREAKING, YET 100% LOGICALLY AIRTIGHT video concepts that have NEVER been covered as YouTube video essays — and that still have the structural probability of hitting 1,000,000 views.
+WINNER PATTERN LAW: Pole A MUST be a named searchable thinker/work/concept and MUST appear in the title using "[Hook] - [Thinker]", "[Thinker] Explained" or "The Philosophy/Psychology of [Concept]". Generic "Why You..." titles with no named subject are banned (proven 0.6-2.5% CTR losers). Include search_stem, 3-word thumbnail accusation (mascot bottom-left pointing, one giant object, rotating bg), hook_line accusing the viewer, winner_comp citing closest Ezra winner.
 
 ${seedClause}
 
@@ -918,7 +990,7 @@ existing_coverage (string: what mainstream covers instead + why this angle is em
 why_empty (string),
 latent_demand (string: why millions will feel seen despite never searching this),
 hook_seed (string: 1 killer spoken opening sentence),
-verified_by (string).`;
+named_subject (string), search_stem (string), thumbnail_accusation (string max 3 words), thumbnail_object (string), thumbnail_bg (string), hook_line (string), winner_comp (string), verified_by (string).`;
 
           const { text, provider } = await callAI({
             prompt,
@@ -930,7 +1002,7 @@ verified_by (string).`;
           });
           const parsed = extractJSON(text);
           if (!Array.isArray(parsed) || !parsed.length) throw new Error('AI did not return a JSON array');
-          state.voids = parsed.slice(0, 3);
+          state.voids = parsed.map(applyPattern).sort((a,b) => (b.pattern_fit||0)-(a.pattern_fit||0)).slice(0, 3);
           saveState();
           showToast(`Invented ${state.voids.length} VOID-1M concepts via ${provider}`, 'success');
         } catch (err) {
@@ -985,9 +1057,10 @@ verified_by (string).`;
           ${needKeyBanner()}
           <div class="bg-card border border-hairline rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-mono uppercase tracking-widest text-violetsoft">Sub-7-Min Retention Engine</span>
-              <span class="text-[10px] font-mono text-zinc-400">750–880 words</span>
+              <span class="text-[10px] font-mono uppercase tracking-widest text-violetsoft">Sub-8-Min Retention Engine</span>
+              <span class="text-[10px] font-mono text-zinc-400">5 / 6 / 7 min</span>
             </div>
+            <select id="script-mins-inp" class="bg-obsidian border border-hairline rounded-xl px-3 py-2 text-xs text-white font-mono outline-none">${[5,6,7].map(m => `<option value="${m}" ${Number(state.scriptMins||7)===m?'selected':''}>${m} min (under 8:00)</option>`).join('')}</select>
             <input id="script-title-inp" value="${escapeHtml(state.scriptTitle)}" placeholder="Video title..." class="w-full bg-obsidian border border-hairline focus:border-violetmain rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
             <button id="btn-gen-script" class="w-full py-3.5 rounded-xl bg-violetmain hover:bg-violet-500 active:scale-[0.98] text-white font-mono font-bold text-xs flex items-center justify-center gap-2">
               ${loading && loadingLabel === 'script'
@@ -1000,20 +1073,20 @@ verified_by (string).`;
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2 font-mono text-[11px]">
                 <span class="px-2.5 py-1 rounded-full border ${badgeColor}" id="stat-words">${st.words} words</span>
-                <span class="px-2.5 py-1 rounded-full border ${badgeColor}" id="stat-dur">${st.label} / 7m max</span>
+                <span class="px-2.5 py-1 rounded-full border ${badgeColor}" id="stat-dur">${st.label} / 8m max</span>
               </div>
               <div class="flex gap-1.5">
                 <button id="btn-copy-script" class="px-3 py-1.5 rounded-lg bg-obsidian border border-hairline hover:border-violetmain/50 text-[11px] font-mono text-zinc-200">Copy</button>
                 <button id="btn-export-script" class="px-3 py-1.5 rounded-lg bg-emeraldmain/15 border border-emeraldmain/30 text-[11px] font-mono text-emeraldmain">Export .txt</button>
               </div>
             </div>
-            <textarea id="script-area" rows="16" placeholder="Your live 750–880 word spoken-word script with [PATTERN INTERRUPT] cues will appear here..." class="w-full bg-obsidian border border-hairline focus:border-violetmain rounded-xl p-3.5 text-sm text-zinc-200 leading-relaxed outline-none">${escapeHtml(state.scriptText)}</textarea>
+            <textarea id="script-area" rows="16" placeholder="Your live spoken-word script with [PATTERN INTERRUPT] cues will appear here..." class="w-full bg-obsidian border border-hairline focus:border-violetmain rounded-xl p-3.5 text-sm text-zinc-200 leading-relaxed outline-none">${escapeHtml(state.scriptText)}</textarea>
           </div>
 
           ${(state.altTitles.length || state.altThumbs.length) ? `
             <div class="bg-card border border-hairline rounded-2xl p-4 space-y-3">
               ${state.altTitles.length ? `
-                <div class="text-[10px] font-mono uppercase tracking-widest text-zinc-400">5 Alternative Curiosity Titles</div>
+                <div class="text-[10px] font-mono uppercase tracking-widest text-zinc-400">5 Alternative Winner-Structure Titles</div>
                 <ul class="space-y-1.5 text-xs text-zinc-200 list-disc list-inside">
                   ${state.altTitles.map(t => `<li>${escapeHtml(t)}</li>`).join('')}
                 </ul>` : ''}
@@ -1033,6 +1106,8 @@ verified_by (string).`;
       if (goCfg) goCfg.addEventListener('click', () => switchTab('config'));
 
       const titleInp = document.getElementById('script-title-inp');
+      const minsInp = document.getElementById('script-mins-inp');
+      if (minsInp) minsInp.addEventListener('change', () => { state.scriptMins = Number(minsInp.value); saveState(); });
       const area = document.getElementById('script-area');
 
       titleInp.addEventListener('input', () => { state.scriptTitle = titleInp.value; saveState(); });
@@ -1040,7 +1115,7 @@ verified_by (string).`;
         state.scriptText = area.value;
         const st = getScriptStats(area.value);
         document.getElementById('stat-words').textContent = `${st.words} words`;
-        document.getElementById('stat-dur').textContent = `${st.label} / 7m max`;
+        document.getElementById('stat-dur').textContent = `${st.label} / 8m max`;
         saveState();
       });
 
@@ -1060,7 +1135,10 @@ verified_by (string).`;
           const prompt = `Write a complete spoken-word YouTube script for @ezraphilosophy titled: "${titleInp.value.trim()}" (concept: ${state.scriptConcept || 'psychological/philosophical insight'}).
 
 STRICT CONSTRAINTS:
-- Word count MUST be 750 to 880 words (under 7 minutes at 135 WPM).
+- Word count MUST be about ${Number(state.scriptMins||7)*135} words (${Number(state.scriptMins||7)} minutes at 135 WPM, hard cap under 8:00).
+- FIRST 30 SECONDS: accuse the viewer directly AND name the thinker/work/concept from the title. Mechanism fully landed by 1:00.
+- Sajid/Ezra talking style: paradox hook, no greeting, "Think about..." concrete scene early, surface explanation rejected, one thinker in one clause as a weapon, rhetorical questions answered with "Because...", verdict close. Short sentences, "you" heavy, almost no "I".
+- BOOK MARKETING: weave The Spook Audit (14-day reinvention workbook) at 2 natural placements only — after the mechanism lands (~40%) and at the end. Link: ${BOOK_LINK}. No pitch in the first minute, no healing/therapy claims. Also return pinned_comment, description_block and community_post with the link.
 - No greetings, no intros, no "welcome back", no begging to subscribe.
 - Required sections:
   [0:00-0:10] COLD HOOK (contradiction, bold claim, or unsettling question)
@@ -1073,7 +1151,8 @@ STRICT CONSTRAINTS:
 Return ONLY valid JSON with exact keys:
 script (string),
 alt_titles (array of 5 curiosity-driven titles),
-alt_thumbnails (array of 3 minimalist thumbnail concepts).`;
+alt_thumbnails (array of 3 thumbnail specs: 3-word accusation + giant object + bg colour + mascot bottom-left pointing),
+marketing (object with in_script_bridge, end_cta, pinned_comment, description_block, community_post — all with the book link).`;
 
           const { text, provider } = await callAI({
             prompt,
@@ -1086,6 +1165,7 @@ alt_thumbnails (array of 3 minimalist thumbnail concepts).`;
           state.scriptText = parsed.script || '';
           if (Array.isArray(parsed.alt_titles)) state.altTitles = parsed.alt_titles;
           if (Array.isArray(parsed.alt_thumbnails)) state.altThumbs = parsed.alt_thumbnails;
+          if (parsed.marketing) { const m = parsed.marketing; state.altThumbs = [...(state.altThumbs||[]), '📌 PINNED: ' + (m.pinned_comment||''), '📝 DESCRIPTION: ' + (m.description_block||''), '📣 COMMUNITY: ' + (m.community_post||'')]; }
           saveState();
           showToast(`Sub-7-min script via ${provider}`, 'success');
         } catch (err) {
@@ -1165,6 +1245,12 @@ alt_thumbnails (array of 3 minimalist thumbnail concepts).`;
             <button id="btn-save-key" class="w-full py-2.5 rounded-xl bg-violetmain hover:bg-violet-500 text-white font-mono font-semibold text-xs">Save Settings</button>
           </div>
 
+          <div class="bg-card border border-amber-400/25 rounded-2xl p-4 space-y-2">
+            <div class="text-[10px] font-mono uppercase tracking-widest text-amber-400">Ezra Winner Pattern Reference</div>
+            <p class="text-[11px] text-zinc-400 leading-relaxed">14/15 top videos name a thinker/work/concept; 10/15 say “Explained”. Generic “Why You…” hooks: 0.6–2.5% CTR. Keys stay in localStorage only.</p>
+            ${EZRA_WINNERS.map(w => `<div class="flex justify-between gap-2 text-[11px]"><span class="text-zinc-200 truncate">${escapeHtml(w.title)}</span><span class="font-mono text-emeraldmain shrink-0">${w.views.toLocaleString()} · ${w.ctr}%</span></div>`).join('')}
+            <a href="${BOOK_LINK}" target="_blank" rel="noopener" class="block text-[11px] font-mono text-violetsoft underline">The Spook Audit — ${BOOK_LINK}</a>
+          </div>
           <div class="bg-card border border-hairline rounded-2xl p-4 space-y-3">
             <div class="text-[10px] font-mono uppercase tracking-widest text-emeraldmain">Performance Log</div>
             <form id="perf-form" class="space-y-2 text-xs">
